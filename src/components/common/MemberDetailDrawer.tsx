@@ -972,8 +972,6 @@ export function MemberDetailDrawer({
           )}
         </div>
       </div>
-      {/* KIỂM TRA VÀ HIỂN THỊ NÚT THÊM CON RỂ */}
-      
       {avatarZoom && avatarUrl && (
         <div
           className="fixed inset-0 z-[70] bg-black/90 flex flex-col items-center justify-center p-4"
