@@ -142,7 +142,12 @@ export function checkDataRules(members, opts = {}) {
     const doi = num(m.doi);
 
     // --- R2 + R3: quan hệ bố/chồng/mẹ ---
-    if (m.vai_tro === 'vo_dau') {
+    if (m.vai_tro === 'chong_re') {
+      const wife = byId.get(String(m.id_vo ?? ''));
+      if (!m.id_vo || !wife) push('R2', m, 'Con rể thiếu hoặc sai id_vo (mã vợ).');
+      else if (wife.vai_tro !== 'con_gai') push('R2', m, `Vợ ${wife.ho_ten} (${wife.id}) không phải con_gai.`);
+      else if (num(wife.doi) !== doi) push('R3', m, `Đời con rể (${doi}) lệch đời vợ ${wife.ho_ten} (${num(wife.doi)}).`);
+    } else if (m.vai_tro === 'vo_dau') {
       if (!m.id_chong && m.id_bo) {
         // Con dâu chưa rõ chồng (chốt 13/12): nối theo id_bo đời trước, hợp lệ.
         const father = byId.get(m.id_bo);
