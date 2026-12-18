@@ -44,6 +44,7 @@ const tsTests = [
   'scripts/test-danh-sach-an-in.ts',
   // .mjs nhưng import thẳng file .ts nên đóng gói qua esbuild như test .ts.
   'scripts/test-thu-tu.mjs',
+  'scripts/test-member-id-approval.ts',
 ];
 
 // Thư mục tạm nằm trong node_modules để test .ts gọi được gói npm (read-excel-file).
