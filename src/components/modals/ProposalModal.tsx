@@ -395,10 +395,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
       setErrorMsg('Vui lòng nhập Họ tên người gửi đề xuất.');
       return;
     }
-    if (!note.trim()) {
-      setErrorMsg('Vui lòng nhập Ghi chú (Note) mô tả nội dung/nguồn thông tin.');
-      return;
-    }
+    
     if ((mode === 'add_child' || mode === 'add_spouse') && !String(draft.ho_ten ?? '').trim()) {
       setErrorMsg('Vui lòng nhập Họ và tên thành viên mới.');
       return;
