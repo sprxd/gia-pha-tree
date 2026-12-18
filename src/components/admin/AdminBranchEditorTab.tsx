@@ -411,6 +411,7 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
       ...member,
       id_bo: member.vai_tro === 'vo_dau' ? member.id_bo : '',
       id_chong: member.vai_tro === 'vo_dau' ? '' : member.id_chong,
+      id_vo: member.vai_tro === 'chong_re' ? '' : member.id_vo,
       // Ngắt khỏi bố thì gỡ luôn gán mẹ để tránh mẹ của nhà cũ còn dính lại.
       id_me: member.vai_tro === 'vo_dau' ? member.id_me : '',
     };
@@ -455,7 +456,7 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
       }
 
       const existingKids = members.filter(
-        (m) => m.vai_tro !== 'vo_dau' && m.id_bo === targetRed.id && m.id !== source.id
+        (m) => m.vai_tro !== 'vo_dau' && m.vai_tro !== 'chong_re' && m.id_bo === targetRed.id && m.id !== source.id
       );
       const nextOrder =
         existingKids.length > 0 ? Math.max(...existingKids.map((k) => k.thu_tu)) + 1 : 1;
@@ -492,7 +493,7 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
     if (!member.id_bo || member.vai_tro === 'vo_dau') return;
     if (!guardChangeContext()) return;
     const siblings = members
-      .filter((m) => m.vai_tro !== 'vo_dau' && m.id_bo === member.id_bo)
+      .filter((m) => m.vai_tro !== 'vo_dau' && m.vai_tro !== 'chong_re' && m.id_bo === member.id_bo)
       .sort((a, b) => a.thu_tu - b.thu_tu || a.id.localeCompare(b.id));
 
     const idx = siblings.findIndex((s) => s.id === member.id);
@@ -555,7 +556,7 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
     // Multi-pass top-down propagation up to 12 levels
     for (let pass = 0; pass < 12; pass++) {
       for (const m of working.values()) {
-        if (m.vai_tro !== 'vo_dau' && m.id_bo) {
+        if (m.vai_tro !== 'vo_dau' && m.vai_tro !== 'chong_re' && m.id_bo) {
           const f = working.get(m.id_bo);
           if (f && m.doi !== f.doi + 1) {
             m.doi = f.doi + 1;
