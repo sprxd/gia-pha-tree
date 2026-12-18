@@ -698,6 +698,7 @@ export function validateNewMember(
     doi: number;
     id_bo: string;
     id_chong: string;
+    id_vo?: string;
     thu_tu: number | null;
   },
 ): { ok: boolean; error?: string } {
@@ -713,6 +714,11 @@ export function validateNewMember(
     if (father.doi !== data.doi - 1) {
       return { ok: false, error: `Đời con dâu phải bằng Đời bố + 1 (${father.ho_ten}, Đời ${father.doi} → Đời ${father.doi + 1}).` };
     }
+  } else if (data.vai_tro === 'chong_re') {
+    if (!String(data.id_vo ?? '').trim()) return { ok: false, error: 'Con rể bắt buộc phải liên kết với con gái trong họ.' };
+    const wife = byId.get(String(data.id_vo).trim());
+    if (!wife || wife.vai_tro !== 'con_gai') return { ok: false, error: 'Vợ của con rể phải là thành viên có vai trò Con gái.' };
+    if (wife.doi !== data.doi) return { ok: false, error: 'Đời của con rể phải bằng đời của vợ.' };
   } else if (data.vai_tro === 'vo_dau') {
     if (!data.id_chong.trim()) {
       return { ok: false, error: 'Vợ / Con dâu bắt buộc phải chọn chồng, hoặc chọn bố chồng nếu chưa rõ chồng.' };
@@ -753,6 +759,9 @@ export function validateNewMember(
   }
   if (data.vai_tro === 'vo_dau' && data.gioi_tinh !== 'Nu') {
     return { ok: false, error: 'Vợ / Con dâu bắt buộc là Nữ.' };
+  }
+  if (data.vai_tro === 'chong_re' && data.gioi_tinh !== 'Nam') {
+    return { ok: false, error: 'Con rể bắt buộc là Nam.' };
   }
   if (data.vai_tro === 'con_gai' && data.gioi_tinh !== 'Nu') {
     return { ok: false, error: 'Con gái bắt buộc là Nữ.' };
@@ -876,11 +885,15 @@ export function getFamilyRelations(members: Member[], memberId: string): FamilyR
     spouse = members.find((m) => m.vai_tro === 'vo_dau' && m.id_chong === member.id) ?? null;
   } else if (member.vai_tro === 'vo_dau' && member.id_chong) {
     spouse = byId.get(member.id_chong) ?? null;
+  } else if (member.vai_tro === 'con_gai') {
+    spouse = members.find((m) => m.vai_tro === 'chong_re' && m.id_vo === member.id) ?? null;
+  } else if (member.vai_tro === 'chong_re' && member.id_vo) {
+    spouse = byId.get(member.id_vo) ?? null;
   }
   // Con của một người: suất đinh/con_gai theo bố/mẹ (cây vẫn nhóm theo bố);
   // vợ/con dâu theo id_me (các con đã gán mẹ là người này).
   const children = members
-    .filter((m) => (member.vai_tro === 'vo_dau' ? m.id_me === member.id : m.id_bo === member.id))
+    .filter((m) => member.vai_tro === 'vo_dau' ? m.id_me === member.id : member.vai_tro === 'chong_re' ? Boolean(member.id_vo) && m.id_bo === member.id_vo : m.id_bo === member.id)
     .sort((a, b) => (a.thu_tu ?? 999) - (b.thu_tu ?? 999));
   const siblings = parentLink
     ? members
