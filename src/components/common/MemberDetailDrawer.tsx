@@ -996,7 +996,12 @@ export function MemberDetailDrawer({
     </div>
   );
 }
-
+console.log('KIEM TRA CON GAI:', {
+  ten: member?.ho_ten,
+  vaiTro: member?.vai_tro,
+  askName,
+  role,
+});
 function InfoItem({ icon, label, value }: { icon?: React.ReactNode; label: string; value: string }) {
   return (
     <div className="flex gap-2">
