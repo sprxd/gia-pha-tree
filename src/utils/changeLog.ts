@@ -54,8 +54,9 @@ export function makeChangeContext(partial: {
 }
 
 /**
- * Khóa nút Lưu khi thiếu "Bạn là ai" hoặc "Người xác nhận / nguồn".
- * Trả về câu nhắc rõ ràng, hoặc '' nếu đủ điều kiện lưu.
+/**
+ * Chỉ bắt buộc "Bạn là ai".
+ * "Người xác nhận / nguồn" là tùy chọn.
  */
 export function changeContextLockReason(editorName: string, confirmedBy: string): string {
   if (!editorName.trim()) {
