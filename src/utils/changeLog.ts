@@ -58,13 +58,11 @@ export function makeChangeContext(partial: {
  * Trả về câu nhắc rõ ràng, hoặc '' nếu đủ điều kiện lưu.
  */
 export function changeContextLockReason(editorName: string, confirmedBy: string): string {
-  const missing: string[] = [];
-  if (!editorName.trim()) missing.push('"Bạn là ai"');
-  if (!confirmedBy.trim()) missing.push('"Người xác nhận / nguồn"');
-  if (missing.length === 0) return '';
-  return `Chưa lưu được: cần điền ${missing.join(' và ')} để ghi nhật ký sửa.`;
+  if (!editorName.trim()) {
+    return 'Chưa lưu được: cần điền "Bạn là ai" để ghi nhật ký sửa.';
+  }
+  return '';
 }
-
 export function canSaveWithChangeContext(editorName: string, confirmedBy: string): boolean {
   return changeContextLockReason(editorName, confirmedBy) === '';
 }
