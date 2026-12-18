@@ -20,6 +20,7 @@ import {
   XacNhanStatus,
 } from '../types/genealogy';
 import { parseMembersCsv } from '../utils/csv';
+import { ensureUniqueMemberId } from '../utils/memberId';
 import {
   CHANGE_CONTEXT_COLUMNS,
   isMissingChangeContextColumnError,
@@ -1800,11 +1801,13 @@ export function useGenealogyStore() {
 
       pushUndo(`Duyệt đề xuất $`, members);
 
-      const existing = members.find((m) => m.id === req.target_id);
-      const isCreateNew = req.changes._action?.new === 'CREATE_MEMBER' || !existing;
+      const existing = membersRef.current.find((m) => m.id === req.target_id) ?? members.find((m) => m.id === req.target_id);
+      const isExplicitCreate = req.changes._action?.new === 'CREATE_MEMBER';
+      const isCreateNew = isExplicitCreate || !existing;
 
       let updatedMember: Member;
-      if (isCreateNew && !existing) {
+      let approvedTargetId = req.target_id;
+      if (isCreateNew) {
         const draft: any = {
           id: req.target_id,
           ho_ten: 'THÀNH VIÊN MỚI',
@@ -1840,6 +1843,31 @@ export function useGenealogyStore() {
             draft[col] = req.changes[col].new;
           }
         }
+        // ID được tạo ở máy người gửi có thể trùng với thành viên đã có,
+        // hoặc với một đề xuất tạo người khác đang chờ. Không được biến đề
+        // xuất tạo mới thành UPDATE người cũ; cấp ID trống ngay lúc duyệt.
+        const usedIds = new Set(membersRef.current.map((m) => m.id));
+        for (const member of members) usedIds.add(member.id);
+        // Đọc thêm ID trực tiếp từ máy chủ để xử lý trường hợp phiên Admin
+        // chưa nhận realtime hoặc dữ liệu local đã cũ.
+        if (isSupabaseConfigured && supabase) {
+          const { data: serverIds, error: idReadError } = await supabase.from('members').select('id');
+          if (idReadError) throw new Error(`Không kiểm tra được ID trên máy chủ trước khi duyệt: ${idReadError.message}`);
+          for (const row of serverIds ?? []) usedIds.add(String(row.id));
+        }
+        for (const pending of [...requestsRef.current, ...requests]) {
+          if (
+            pending.req_id !== req.req_id &&
+            pending.status === 'PENDING' &&
+            pending.changes._action?.new === 'CREATE_MEMBER'
+          ) usedIds.add(pending.target_id);
+        }
+        approvedTargetId = ensureUniqueMemberId(req.target_id, {
+          doi: Number(draft.doi) || 1,
+          vaiTro: String(draft.vai_tro ?? 'xuat_dinh'),
+          spouseId: String(draft.vai_tro === 'chong_re' ? draft.id_vo ?? '' : draft.id_chong ?? ''),
+        }, usedIds);
+        draft.id = approvedTargetId;
         updatedMember = normalizeMemberRow(draft);
       } else if (existing) {
         const merged: any = { ...existing };
@@ -1900,14 +1928,16 @@ export function useGenealogyStore() {
       );
 
       const nextReqs = requests.map((r) =>
-        r.req_id === req.req_id ? { ...r, status: 'APPROVED' as const } : r
+        r.req_id === req.req_id
+          ? { ...r, target_id: approvedTargetId, status: 'APPROVED' as const }
+          : r
       );
       setRequests(nextReqs);
 
       if (isSupabaseConfigured && supabase) {
         const { error } = await supabase
           .from('pending_requests')
-          .update({ status: 'APPROVED' })
+          .update({ status: 'APPROVED', target_id: approvedTargetId })
           .eq('req_id', req.req_id);
         if (error) {
           showToast(`Lỗi cập nhật trạng thái yêu cầu: ${error.message}`, 'error');
@@ -1928,7 +1958,7 @@ export function useGenealogyStore() {
       if (!approveRows.some((r) => r.id === updatedMember.id)) {
         membersRef.current = [...membersRef.current, updatedMember];
       }
-      if (req.type !== WIFE_ORDER_REQUEST_TYPE) await reevaluateConfirmation(req.target_id, {
+      if (req.type !== WIFE_ORDER_REQUEST_TYPE) await reevaluateConfirmation(approvedTargetId, {
         changedBy: editorName.trim() || 'Admin',
         confirmedBy: `Sau khi duyệt đề xuất $ của ${req.by}${
           opts.disputeReason?.trim() ? ` [Phân xử tranh chấp: ${opts.disputeReason.trim()}]` : ''
