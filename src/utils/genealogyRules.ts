@@ -449,7 +449,7 @@ export interface PersonSymbols {
   /** Đã mất → ký hiệu M (thay chữ "Đã mất" trên thẻ, theo yêu cầu anh 11/12 13:45). */
   isDeceased: boolean;
   /** 'red' = con dâu (vo_dau), 'blue' = con gái (con_gai), null = không phải. */
-  flower: 'red' | 'blue' | null;
+  flower: 'red' | 'blue' | 'green' | null;
   /** Con trưởng (con trai đầu của bố). */
   isEldestSon: boolean;
   /** Đích tôn (con trưởng của một con trưởng). */
@@ -493,7 +493,7 @@ export function getPersonSymbols(
   return {
     isDeceased: member.trang_thai === 'da_mat',
     flower:
-      member.vai_tro === 'vo_dau' ? 'red' : member.vai_tro === 'con_gai' ? 'blue' : null,
+      member.vai_tro === 'vo_dau' ? 'red' : member.vai_tro === 'con_gai' ? 'blue' : member.vai_tro === 'chong_re' ? 'green' : null,
     isEldestSon: eldestSonIds.has(member.id),
     isDirectGrandson: directGrandsonIds.has(member.id),
     needsVerification: member.chua_xac_minh === true,
@@ -528,6 +528,7 @@ export const SYMBOL_LEGEND: { symbol: string; label: string; cls?: string }[] = 
   { symbol: '★', label: 'Sao đỏ — Con trưởng / Đích tôn (đích tôn: viền vàng)', cls: 'text-red-400' },
   { symbol: '✿', label: 'Hoa đỏ — Con dâu', cls: 'text-red-400' },
   { symbol: '✿', label: 'Hoa xanh — Con gái', cls: 'text-sky-400' },
+  { symbol: '◆', label: 'Con rể (liên kết với con gái)', cls: 'text-emerald-400' },
   { symbol: '?', label: 'Chưa xác minh — cần các cụ xác nhận', cls: 'text-amber-300' },
 ];
 
@@ -537,6 +538,12 @@ export function detectDataWarnings(members: Member[]): DataWarning[] {
 
   for (const m of members) {
     // 1. Đứt đường dẫn (Broken links)
+    if (m.vai_tro === 'chong_re') {
+      const wife = byId.get(String(m.id_vo ?? ''));
+      if (!wife || wife.vai_tro !== 'con_gai') {
+        warnings.push({ id: `broken-wife-${m.id}`, category: 'broken_link', memberId: m.id, memberName: m.ho_ten, doi: m.doi, vaiTro: m.vai_tro, message: 'Con rể chưa liên kết đúng với người vợ là con gái trong gia phả.' });
+      }
+    }
     if (m.vai_tro === 'vo_dau') {
       if (!m.id_chong && isStandaloneDaughterInLaw(m)) {
         // Con dâu chưa rõ chồng nối theo id_bo: hợp lệ, không cảnh báo đứt nhánh.
@@ -586,7 +593,7 @@ export function detectDataWarnings(members: Member[]): DataWarning[] {
       }
     }
 
-    if (m.vai_tro !== 'vo_dau') {
+    if (m.vai_tro !== 'vo_dau' && m.vai_tro !== 'chong_re') {
       if (m.id_bo) {
         const father = byId.get(m.id_bo);
         if (!father) {
@@ -704,7 +711,11 @@ export function validateNewMember(
 ): { ok: boolean; error?: string } {
   const byId = new Map(members.map((m) => [m.id, m]));
   if (!data.ho_ten.trim()) return { ok: false, error: 'Họ và tên không được để trống.' };
-  if (data.vai_tro === 'vo_dau' && !data.id_chong.trim() && data.id_bo.trim()) {
+  if (data.vai_tro === 'chong_re') {
+    const wife = byId.get(String(data.id_vo ?? '').trim());
+    if (!wife || wife.vai_tro !== 'con_gai') return { ok: false, error: 'Con rể phải liên kết với một người con gái trong gia phả.' };
+    if (wife.doi !== data.doi) return { ok: false, error: 'Đời của con rể phải bằng đời của người vợ.' };
+  } else if (data.vai_tro === 'vo_dau' && !data.id_chong.trim() && data.id_bo.trim()) {
     // Con dâu chưa rõ chồng: nối theo bố/mẹ đời trước (id_bo), đời = đời bố + 1.
     const father = byId.get(data.id_bo.trim());
     if (!father) return { ok: false, error: `Người thân đã chọn không tồn tại.` };
@@ -714,11 +725,6 @@ export function validateNewMember(
     if (father.doi !== data.doi - 1) {
       return { ok: false, error: `Đời con dâu phải bằng Đời bố + 1 (${father.ho_ten}, Đời ${father.doi} → Đời ${father.doi + 1}).` };
     }
-  } else if (data.vai_tro === 'chong_re') {
-    if (!String(data.id_vo ?? '').trim()) return { ok: false, error: 'Con rể bắt buộc phải liên kết với con gái trong họ.' };
-    const wife = byId.get(String(data.id_vo).trim());
-    if (!wife || wife.vai_tro !== 'con_gai') return { ok: false, error: 'Vợ của con rể phải là thành viên có vai trò Con gái.' };
-    if (wife.doi !== data.doi) return { ok: false, error: 'Đời của con rể phải bằng đời của vợ.' };
   } else if (data.vai_tro === 'vo_dau') {
     if (!data.id_chong.trim()) {
       return { ok: false, error: 'Vợ / Con dâu bắt buộc phải chọn chồng, hoặc chọn bố chồng nếu chưa rõ chồng.' };
@@ -754,14 +760,12 @@ export function validateNewMember(
       };
     }
   }
+  if (data.vai_tro === 'chong_re' && data.gioi_tinh !== 'Nam') return { ok: false, error: 'Con rể bắt buộc là Nam.' };
   if (data.vai_tro === 'xuat_dinh' && data.gioi_tinh !== 'Nam') {
     return { ok: false, error: 'Suất đinh bắt buộc là Nam.' };
   }
   if (data.vai_tro === 'vo_dau' && data.gioi_tinh !== 'Nu') {
     return { ok: false, error: 'Vợ / Con dâu bắt buộc là Nữ.' };
-  }
-  if (data.vai_tro === 'chong_re' && data.gioi_tinh !== 'Nam') {
-    return { ok: false, error: 'Con rể bắt buộc là Nam.' };
   }
   if (data.vai_tro === 'con_gai' && data.gioi_tinh !== 'Nu') {
     return { ok: false, error: 'Con gái bắt buộc là Nữ.' };
@@ -893,7 +897,7 @@ export function getFamilyRelations(members: Member[], memberId: string): FamilyR
   // Con của một người: suất đinh/con_gai theo bố/mẹ (cây vẫn nhóm theo bố);
   // vợ/con dâu theo id_me (các con đã gán mẹ là người này).
   const children = members
-    .filter((m) => member.vai_tro === 'vo_dau' ? m.id_me === member.id : member.vai_tro === 'chong_re' ? Boolean(member.id_vo) && m.id_bo === member.id_vo : m.id_bo === member.id)
+    .filter((m) => (member.vai_tro === 'vo_dau' ? m.id_me === member.id : m.id_bo === member.id))
     .sort((a, b) => (a.thu_tu ?? 999) - (b.thu_tu ?? 999));
   const siblings = parentLink
     ? members
