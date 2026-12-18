@@ -920,32 +920,28 @@ export function MemberDetailDrawer({
               <Pencil className="w-3.5 h-3.5" /> Đề xuất sửa
             </button>
             {(member.vai_tro === 'xuat_dinh' || member.vai_tro === 'con_gai') && (
-              <button
-                type="button"
-                className="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-sm font-bold flex items-center gap-1 cursor-pointer"
-                onClick={() => onOpenProposalModal(member, 'add_child')}
-              >
-                <UserPlus className="w-3.5 h-3.5" /> Thêm con
-              </button>
-            )}
-            {member.vai_tro === 'con_gai' && (
   <button
     type="button"
-    onClick={() => onOpenProposalModal(member, 'add_spouse')}
-    className="px-3 py-2 rounded-lg border border-red-300 bg-red-50 text-red-800 font-bold text-sm hover:bg-red-100"
+    className="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-sm font-bold flex items-center gap-1 cursor-pointer"
+    onClick={() => onOpenProposalModal(member, 'add_child')}
   >
-    + Thêm chồng (con rể)
+    <UserPlus className="w-3.5 h-3.5" />
+    Thêm con
   </button>
 )}
-            {(member.vai_tro === 'xuat_dinh' || member.vai_tro === 'con_gai') && (
-              <button
-                type="button"
-                className="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-sm font-bold flex items-center gap-1 cursor-pointer"
-                onClick={() => onOpenProposalModal(member, 'add_spouse')}
-              >
-                <HeartHandshake className="w-3.5 h-3.5" /> {member.vai_tro === 'con_gai' ? 'Thêm chồng (con rể)' : 'Thêm vợ'}
-              </button>
-            )}
+
+{(member.vai_tro === 'xuat_dinh' || member.vai_tro === 'con_gai') && (
+  <button
+    type="button"
+    className="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-sm font-bold flex items-center gap-1 cursor-pointer"
+    onClick={() => onOpenProposalModal(member, 'add_spouse')}
+  >
+    <HeartHandshake className="w-3.5 h-3.5" />
+    {member.vai_tro === 'con_gai'
+      ? 'Thêm chồng (con rể)'
+      : 'Thêm vợ'}
+  </button>
+)}
             <button
               type="button"
               className="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-sm font-bold flex items-center gap-1 cursor-pointer"
