@@ -59,13 +59,16 @@ export function hiddenPrintRows(members: Member[]): HiddenPrintRow[] {
     .sort((a, b) => a.doi - b.doi || a.thu_tu - b.thu_tu || a.ho_ten.localeCompare(b.ho_ten, 'vi'))
     .map((member) => {
       const husband = member.id_chong ? byId.get(member.id_chong) : undefined;
+      const wife = member.id_vo ? byId.get(member.id_vo) : undefined;
       const father = member.id_bo ? byId.get(member.id_bo) : undefined;
       const mother = member.id_me ? byId.get(member.id_me) : undefined;
       const relation = member.vai_tro === 'vo_dau'
         ? husband ? `Vợ của ${husband.ho_ten}` : 'Con dâu chưa rõ chồng'
         : member.vai_tro === 'con_gai'
           ? father ? `Con gái của ${father.ho_ten}` : mother ? `Con gái của ${mother.ho_ten}` : 'Con gái'
-          : father ? `Con của ${father.ho_ten}` : mother ? `Con của ${mother.ho_ten}` : '';
+          : member.vai_tro === 'chong_re'
+            ? wife ? `Chồng của ${wife.ho_ten}` : 'Con rể chưa liên kết vợ'
+            : father ? `Con của ${father.ho_ten}` : mother ? `Con của ${mother.ho_ten}` : '';
       return {
         member,
         relation,
