@@ -44,9 +44,16 @@ export function ensureUniqueMemberId(
 
   let n = 1;
 
-  while (used.has(`D${doi}_${String(n).padStart(3, '0')}`)) {
-    n++;
-  }
+for (const id of used) {
+  const match = id.match(new RegExp(`^D${doi}_(\\d+)$`));
 
-  return `D${doi}_${String(n).padStart(3, '0')}`;
+  if (match) {
+    n = Math.max(n, Number(match[1]) + 1);
+  }
 }
+
+while (used.has(`D${doi}_${String(n).padStart(3, '0')}`)) {
+  n++;
+}
+
+return `D${doi}_${String(n).padStart(3, '0')}`;
