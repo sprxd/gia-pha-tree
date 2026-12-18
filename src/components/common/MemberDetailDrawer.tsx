@@ -790,14 +790,14 @@ export function MemberDetailDrawer({
           </section>
 
 
-          {fetchMemberChanges && (
-            <MemberHistorySection
-              member={member}
-              role={role}
-              fetchMemberChanges={fetchMemberChanges}
-              onRestoreChange={onRestoreChange}
-            />
-          )}
+          {role === 'admin' && fetchMemberChanges && (
+  <MemberHistorySection
+    member={member}
+    role={role}
+    fetchMemberChanges={fetchMemberChanges}
+    onRestoreChange={onRestoreChange}
+  />
+)}
 
           <p className="flex items-start gap-1.5 text-base text-stone-500 ">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> Mọi thay đổi đều tạo đề xuất
