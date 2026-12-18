@@ -47,7 +47,7 @@ export const ChangeContextFields: React.FC<Props> = ({
         </div>
         <div>
           <label className="block font-bold text-stone-700 mb-1">
-            Người xác nhận / nguồn <span className="text-rose-700">*</span>
+            Người xác nhận / nguồn 
           </label>
           <input
             type="text"
