@@ -973,17 +973,7 @@ export function MemberDetailDrawer({
         </div>
       </div>
       {/* KIỂM TRA VÀ HIỂN THỊ NÚT THÊM CON RỂ */}
-      <div className="fixed bottom-4 left-4 right-4 z-[9999] flex flex-col gap-2">
-        
-
-        <button
-          type="button"
-          onClick={() => onOpenProposalModal(member, 'add_spouse')}
-          className="w-full rounded-xl bg-red-700 p-3 text-white font-bold text-base shadow-lg"
-        >
-          + THÊM CHỒNG (CON RỂ) - KIỂM TRA
-        </button>
-      </div>
+      
       {avatarZoom && avatarUrl && (
         <div
           className="fixed inset-0 z-[70] bg-black/90 flex flex-col items-center justify-center p-4"
