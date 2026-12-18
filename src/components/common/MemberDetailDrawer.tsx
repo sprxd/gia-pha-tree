@@ -928,6 +928,15 @@ export function MemberDetailDrawer({
                 <UserPlus className="w-3.5 h-3.5" /> Thêm con
               </button>
             )}
+            {member.vai_tro === 'con_gai' && (
+  <button
+    type="button"
+    onClick={() => onOpenProposalModal(member, 'add_spouse')}
+    className="px-3 py-2 rounded-lg border border-red-300 bg-red-50 text-red-800 font-bold text-sm hover:bg-red-100"
+  >
+    + Thêm chồng (con rể)
+  </button>
+)}
             {(member.vai_tro === 'xuat_dinh' || member.vai_tro === 'con_gai') && (
               <button
                 type="button"
