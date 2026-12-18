@@ -979,7 +979,8 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   if (col === 'thong_tin_chong' && draft.vai_tro !== 'con_gai') return null;
                   // Lệnh 025: người đã mất không nhập SĐT, địa chỉ cư trú.
                   if (isContactField(col) && !showsContactInfo(draft as { trang_thai?: string })) return null;
-
+// Người còn sống không hiển thị thông tin mất.
+    if (DEATH_ONLY_FIELDS.has(col) && !showsDeathInfo(draft as { trang_thai?: string })) return null;
                   const isChanged =
                     mode === 'edit' &&
                     String(activeMember[col] ?? '').trim() !== String(draft[col] ?? '').trim();
