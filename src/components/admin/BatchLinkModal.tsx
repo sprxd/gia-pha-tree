@@ -38,7 +38,7 @@ export const BatchLinkModal: React.FC<Props> = ({ members, index, initialFatherI
     if (!father) return [];
     const q = boDau(filter);
     return members
-      .filter((m) => m.vai_tro !== 'vo_dau' && m.id !== father.id && isUnlinked(m, index.byId))
+      .filter((m) => m.vai_tro !== 'vo_dau' && m.vai_tro !== 'chong_re' && m.id !== father.id && isUnlinked(m, index.byId))
       .filter((m) => (onlySameDoi ? m.doi === father.doi + 1 || m.doi <= 1 : true))
       .filter((m) => !q || boDau(`${m.ho_ten} ${m.biet_danh ?? ''} ${readTenBoMarker(m.ghi_chu)}`).includes(q))
       .sort((a, b) => a.ho_ten.localeCompare(b.ho_ten, 'vi'));
@@ -69,7 +69,7 @@ export const BatchLinkModal: React.FC<Props> = ({ members, index, initialFatherI
 
   const submit = () => {
     if (!father || ticked.size === 0) return;
-    const existingKids = members.filter((m) => m.vai_tro !== 'vo_dau' && m.id_bo === father.id);
+    const existingKids = members.filter((m) => m.vai_tro !== 'vo_dau' && m.vai_tro !== 'chong_re' && m.id_bo === father.id);
     let order = existingKids.length > 0 ? Math.max(...existingKids.map((k) => k.thu_tu)) : 0;
     const chosen = members
       .filter((m) => ticked.has(m.id))
