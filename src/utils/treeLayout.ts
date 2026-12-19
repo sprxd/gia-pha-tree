@@ -322,7 +322,16 @@ export function buildOrgTreeLayout(
   const primaryCandidates: Member[] = [];
 
   for (const m of members) {
-    if (m.vai_tro === 'vo_dau') {
+    if (m.vai_tro === 'chong_re') {
+      const wife = m.id_vo ? byId.get(m.id_vo) : undefined;
+      if (wife?.vai_tro === 'con_gai') {
+        const list = wivesByHusband.get(wife.id) ?? [];
+        list.push(m);
+        wivesByHusband.set(wife.id, list);
+      } else if (!onlyDoi || m.doi === onlyDoi) {
+        unlinkedMembers.push(m);
+      }
+    } else if (m.vai_tro === 'vo_dau') {
       const husband = m.id_chong ? byId.get(m.id_chong) : undefined;
       if (husband && husband.vai_tro === 'xuat_dinh') {
         const list = wivesByHusband.get(husband.id) ?? [];
@@ -340,6 +349,7 @@ export function buildOrgTreeLayout(
     }
   }
 
+  // Sort spouses (wives and sons-in-law) by thu_tu ascending.
   // Sort wives by thu_tu ascending (1, 2, 3...)
   for (const list of wivesByHusband.values()) {
     list.sort((a, b) => a.thu_tu - b.thu_tu || a.id.localeCompare(b.id));
@@ -402,6 +412,8 @@ export function buildOrgTreeLayout(
     if (target) {
       if (target.vai_tro === 'vo_dau' && target.id_chong && byId.get(target.id_chong)) {
         activeRoots = [byId.get(target.id_chong)!];
+      } else if (target.vai_tro === 'chong_re' && target.id_vo && byId.get(target.id_vo)) {
+        activeRoots = [byId.get(target.id_vo)!];
       } else {
         activeRoots = [target];
       }

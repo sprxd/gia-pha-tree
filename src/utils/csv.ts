@@ -104,9 +104,11 @@ export function parseCSVToMembers(content: string): {
       vaiTroRaw === 'vo_dau' ? 'vo_dau' : vaiTroRaw === 'con_gai' ? 'con_gai' : vaiTroRaw === 'chong_re' ? 'chong_re' : 'xuat_dinh';
     const gioiTinhRaw = get('gioi_tinh');
     const gioi_tinh: GioiTinh =
-      vai_tro === 'chong_re' || vai_tro === 'xuat_dinh'
-        ? 'Nam'
-        : gioiTinhRaw === 'Nam' ? 'Nam' : 'Nu';
+      gioiTinhRaw === 'Nu' || vai_tro !== 'xuat_dinh'
+        ? gioiTinhRaw === 'Nam'
+          ? 'Nam'
+          : 'Nu'
+        : 'Nam';
     const trangThaiRaw = get('trang_thai');
     // Khóa liên động: có ngày giỗ thì đã mất.
     const trang_thai: TrangThai =

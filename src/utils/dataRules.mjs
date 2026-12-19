@@ -143,9 +143,8 @@ export function checkDataRules(members, opts = {}) {
 
     // --- R2 + R3: quan hệ bố/chồng/mẹ ---
     if (m.vai_tro === 'chong_re') {
-      const wife = byId.get(String(m.id_vo ?? ''));
-      if (!m.id_vo || !wife) push('R2', m, 'Con rể thiếu hoặc sai id_vo (mã vợ).');
-      else if (wife.vai_tro !== 'con_gai') push('R2', m, `Vợ ${wife.ho_ten} (${wife.id}) không phải con_gai.`);
+      const wife = byId.get(m.id_vo);
+      if (!wife || wife.vai_tro !== 'con_gai') push('R2', m, 'Con rể phải liên kết id_vo tới một thành viên con_gai.');
       else if (num(wife.doi) !== doi) push('R3', m, `Đời con rể (${doi}) lệch đời vợ ${wife.ho_ten} (${num(wife.doi)}).`);
     } else if (m.vai_tro === 'vo_dau') {
       if (!m.id_chong && m.id_bo) {
@@ -223,7 +222,7 @@ export function checkDataRules(members, opts = {}) {
     }
 
     // --- R4: bố ≥2 vợ, con chưa có mẹ ---
-    if (m.vai_tro !== 'vo_dau' && m.id_bo && !m.id_me) {
+    if (m.vai_tro !== 'vo_dau' && m.vai_tro !== 'chong_re' && m.id_bo && !m.id_me) {
       const father = byId.get(m.id_bo);
       const wives = father?.vai_tro === 'xuat_dinh' ? wivesByHusband.get(m.id_bo) ?? [] : [];
       if (wives.length >= 2) {
