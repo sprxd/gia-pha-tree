@@ -58,7 +58,7 @@ export interface Member {
   doi: number;
   id_bo: string;
   id_chong: string;
-  /** Mã người vợ (id_vo): dùng riêng để liên kết con rể với con gái. */
+  /** ID người vợ liên kết với thành viên có vai trò chong_re. */
   id_vo?: string;
   thu_tu: number;
   trang_thai: TrangThai;
@@ -103,6 +103,7 @@ export interface NewMemberInput {
   doi: number;
   id_bo: string;
   id_chong: string;
+  /** ID người vợ liên kết với thành viên có vai trò chong_re. */
   id_vo?: string;
   thu_tu: number;
   trang_thai: TrangThai;
@@ -245,7 +246,7 @@ export const FIELD_LABELS: Record<CsvColumnKey, string> = {
   doi: 'Đời thứ',
   id_bo: 'Bố',
   id_chong: 'Chồng',
-  id_vo: 'Vợ (con gái trong họ)',
+  id_vo: 'Vợ (liên kết con rể)',
   thu_tu: 'Thứ tự',
   trang_thai: 'Trạng thái',
   // Lệnh 028: gia phả chỉ cần năm sinh, năm mất (ngày giỗ ở ô riêng).
