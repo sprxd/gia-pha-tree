@@ -431,7 +431,7 @@ export function App() {
         </div>
         <div className="mt-6 max-w-md w-full bg-white/85 backdrop-blur border border-amber-900/25 rounded-2xl shadow-xl p-6 text-center">
           <h1 className="font-display font-bold text-xl text-red-900">
-            Gia phả dòng tộc
+            Gia phả dòng tộc Phạm Trực
           </h1>
           <p className="mt-2 text-sm text-stone-600 leading-relaxed">
             Phả đồ chỉ dành cho người trong họ. Vui lòng nhập mật khẩu Thành viên
