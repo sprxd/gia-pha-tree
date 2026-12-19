@@ -1152,13 +1152,21 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
               nameText: 'text-stone-900',
               roleTag: !member.id_chong && member.id_bo ? 'Con dâu' : `Vợ${member.thu_tu > 1 ? `${member.thu_tu}` : '/Dâu'}`,
             }
-          : {
-              border: 'border-sky-700',
-              bg: 'bg-gradient-to-b from-sky-50 to-white',
-              topBar: 'bg-sky-700 text-sky-50',
-              nameText: 'text-sky-950',
-              roleTag: 'Con gái',
-            };
+          : member.vai_tro === 'chong_re'
+            ? {
+                border: 'border-emerald-700',
+                bg: 'bg-gradient-to-b from-emerald-50 to-white',
+                topBar: 'bg-emerald-700 text-emerald-50',
+                nameText: 'text-emerald-950',
+                roleTag: 'Con rể',
+              }
+            : {
+                border: 'border-sky-700',
+                bg: 'bg-gradient-to-b from-sky-50 to-white',
+                topBar: 'bg-sky-700 text-sky-50',
+                nameText: 'text-sky-950',
+                roleTag: 'Con gái',
+              };
 
     const canReceiveConnection =
       editableMode &&
@@ -1476,7 +1484,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                 <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1">
                   <div
-                    className="ten-vn font-display font-bold leading-[1.45] pt-px text-stone-900 flex-1"
+                    className={`ten-vn font-display font-bold leading-[1.45] pt-px ${wife.vai_tro === 'chong_re' ? 'text-emerald-950' : 'text-stone-900'} flex-1`}
                     style={{
                       fontSize: fitNameFontSize(
                         wife.ho_ten,
@@ -1492,6 +1500,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                   >
                     {wife.ho_ten}
                   </div>
+                  {wife.vai_tro === 'chong_re' && <span className="text-[9px] font-bold text-emerald-800 bg-emerald-100 rounded px-1 shrink-0">Con rể</span>}
                   {/* Tên vợ được ưu tiên hiện đủ: không còn nhãn "Vợ N" (anh dặn
                       11/12 13:45: bỏ Vợ 1/2/3). Badge giỗ vẫn ở dòng tên khi có
                       ngày giỗ. Huy hiệu ký hiệu (hoa/M/?) xuống dòng dưới — để
@@ -1526,7 +1535,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                   )}
                   {editableMode && (
                     <>
-                      {wife.id_chong && onCutMemberLink && (
+                      {(wife.id_chong || wife.id_vo) && onCutMemberLink && (
                         <button
                           type="button"
                           data-no-pan="true"
