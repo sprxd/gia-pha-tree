@@ -213,7 +213,7 @@ export function isMissingConfirmationError(error: {
 /** Lệnh 013: 3 cột mới của members. */
 export const MO_PHAN_COLUMNS = ['biet_danh', 'noi_an_tang', 'link_ban_do'] as const;
 
-/** Lỗi do chưa chạy 013-nhap-lieu.sql (thiếu cột biet_danh/noi_an_tang/link_ban_do)? */
+/** Lỗi do chưa chạy 0001_nhap_lieu.sql (thiếu cột biet_danh/noi_an_tang/link_ban_do)? */
 export function isMissingMoPhanColumnError(error: { message?: string; code?: string } | null | undefined): boolean {
   if (!error) return false;
   const msg = error.message ?? '';
@@ -1813,7 +1813,6 @@ export function useGenealogyStore() {
           doi: 1,
           id_bo: '',
           id_chong: '',
-          id_vo: '',
           thu_tu: 1,
           trang_thai: 'con_song',
           nam_sinh: '',
@@ -2513,6 +2512,11 @@ export function useGenealogyStore() {
         while (existingIds.has(`${husbandId}_V${idx}`)) idx++;
         return `${husbandId}_V${idx}`;
       }
+      if (vaiTro === 'chong_re' && husbandId) {
+        let idx = 1;
+        while (existingIds.has(`${husbandId}_R${idx}`)) idx++;
+        return `${husbandId}_R${idx}`;
+      }
       let num = 1;
       const prefix = `D${doi}_`;
       for (const m of members) {
@@ -2751,7 +2755,7 @@ export function useGenealogyStore() {
         const missing = /add_grave_photo|schema cache|could not find/i.test(rpcError.message);
         throw new Error(
           missing
-            ? 'Ảnh mộ chưa kích hoạt — Admin cần chạy supabase/013-nhap-lieu.sql trên Supabase.'
+            ? 'Ảnh mộ chưa kích hoạt — Admin cần chạy supabase/migrations/0001_nhap_lieu.sql trên Supabase.'
             : /Toi da 3/.test(rpcError.message)
               ? replace
                 ? 'Còn ảnh cũ chưa gỡ nên chưa thay được. Nhờ Admin chạy SQL 031 hoặc gỡ ảnh cũ trong mục Mộ phần.'
@@ -2847,7 +2851,7 @@ export function useGenealogyStore() {
       if (error) {
         throw new Error(
           /de_xuat_xoa_anh|schema cache|could not find/i.test(error.message)
-            ? 'Xóa ảnh chưa kích hoạt — Admin cần chạy supabase/031-xoa-anh.sql trên Supabase.'
+            ? 'Xóa ảnh chưa kích hoạt — Admin cần chạy supabase/migrations/0002_xoa_anh.sql trên Supabase.'
             : `Không gửi được đề xuất xóa ảnh: ${error.message}`,
         );
       }
