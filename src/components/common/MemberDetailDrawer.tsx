@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { X, Users, Calendar, MapPin, Phone, ShieldCheck, Cake, Heart, Info, AlertTriangle, Clock, GitBranch, Pencil, UserPlus, HeartHandshake } from 'lucide-react';
-import type { Member, MemberChange, MemberMedia, MemberStory, PendingRequest, UserRole } from '../../types/genealogy';
-import { MemberMediaSections } from '../media/MemberMediaSections';
-import { GraveSection } from '../media/GraveSection';
-import { HelpButton } from '../modals/Guide';
-import { VAI_TRO_LABELS, TRANG_THAI_LABELS, XAC_NHAN_LABELS, showsHusbandInfo, showsContactInfo } from '../../types/genealogy';
-import { confirmerLabel, untickNote } from '../../utils/confirmation';
-import { canRemindGio } from '../../utils/gioReminder';
+import type { Member, MemberChange, MemberMedia, MemberStory, PendingRequest, UserRole } from '../types/genealogy';
+import { MemberMediaSections } from './MemberMediaSections';
+import { MoPhanSection } from './MoPhanSection';
+import { HelpButton } from './HuongDan';
+import { VAI_TRO_LABELS, TRANG_THAI_LABELS, XAC_NHAN_LABELS, showsHusbandInfo, showsContactInfo } from '../types/genealogy';
+import { confirmerLabel, untickNote } from '../utils/confirmation';
+import { canRemindGio } from '../utils/gioReminder';
 import { confirmationStatusBadgeClass } from './ConfirmationPage';
-import { chiNam, computeEldestSonIds, getFamilyRelations, getPersonSymbols } from '../../utils/genealogyRules';
-import { SymbolBadges } from '../tree/SymbolBadges';
-import { MemberHistorySection } from '../admin/ChangeHistory';
-import type { MemberChangesResult } from '../../hooks/useGenealogyStore';
-import { moveWifeInOrder } from '../../utils/wifeOrder';
+import { chiNam, computeEldestSonIds, getFamilyRelations, getPersonSymbols } from '../utils/genealogyRules';
+import { SymbolBadges } from './SymbolBadges';
+import { MemberHistorySection } from './ChangeHistory';
+import type { MemberChangesResult } from '../hooks/useGenealogyStore';
+import { moveWifeInOrder } from '../utils/wifeOrder';
 
 interface Props {
   member: Member | null;
@@ -296,7 +296,9 @@ export function MemberDetailDrawer({
       ? '#b91c1c'
       : member.vai_tro === 'vo_dau'
         ? '#1c1917'
-        : '#0369a1';
+        : member.vai_tro === 'chong_re'
+          ? '#92400e'
+          : '#0369a1';
 
   return (
     <div className="fixed inset-0 z-40" onClick={onClose}>
@@ -351,7 +353,7 @@ export function MemberDetailDrawer({
               </p>
               <p className="text-base text-white/85">
                 {member.gioi_tinh === 'Nam' ? 'Nam' : 'Nữ'} • Thứ tự:{' '}
-                {member.vai_tro === 'vo_dau' && member.id_chong ? `Vợ thứ ${member.thu_tu}` : member.vai_tro === 'vo_dau' ? 'Con dâu chưa rõ chồng' : `Con thứ ${member.thu_tu}`}
+                {member.vai_tro === 'vo_dau' && member.id_chong ? `Vợ thứ ${member.thu_tu}` : member.vai_tro === 'vo_dau' ? 'Con dâu chưa rõ chồng' : member.vai_tro === 'chong_re' ? 'Con rể' : `Con thứ ${member.thu_tu}`}
               </p>
             </div>
           </div>
@@ -508,7 +510,7 @@ export function MemberDetailDrawer({
             </div>
           </section>
 
-          <GraveSection
+          <MoPhanSection
             member={member}
             role={role}
             photos={media.filter((x) => x.kind === 'mo')}
