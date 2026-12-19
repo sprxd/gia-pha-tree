@@ -1,5 +1,5 @@
 import { Member } from '../types/genealogy';
-import { computeEldestSonIds, getPersonSymbols, isStandaloneDaughterInLaw, siblingComparator } from './genealogyRules';
+import { compareSiblings, computeEldestSonIds, getPersonSymbols, isStandaloneDaughterInLaw } from './genealogyRules';
 
 export const CARD_WIDTH = 204;
 // Family card height is computed per card (see familyCardHeight): the header bar,
@@ -365,11 +365,9 @@ export function buildOrgTreeLayout(
     }
   }
 
-  // Anh chị em trái -> phải: gom theo mẹ (con vợ cả trái, con vợ hai phải,
-  // chưa rõ mẹ cuối), trong mẹ theo thu_tu/tuổi; con dâu chưa rõ chồng cuối.
-  const bySiblingOrder = siblingComparator(members);
+  // Sort children by thu_tu ascending (left -> right: oldest child on left, youngest on right)
   for (const list of childrenByFather.values()) {
-    list.sort(bySiblingOrder);
+    list.sort(compareSiblings); // con dâu chưa rõ chồng xếp cuối anh chị em
   }
   roots.sort((a, b) => a.thu_tu - b.thu_tu || a.id.localeCompare(b.id));
 
@@ -395,7 +393,7 @@ export function buildOrgTreeLayout(
     pool.sort((a, b) => {
       const oa = treeOrder.get(a.id) ?? Number.MAX_SAFE_INTEGER;
       const ob = treeOrder.get(b.id) ?? Number.MAX_SAFE_INTEGER;
-      return oa - ob || bySiblingOrder(a, b);
+      return oa - ob || compareSiblings(a, b);
     });
     activeRoots = pool;
   } else
