@@ -129,7 +129,7 @@ check('link http: bỏ', safeMapLink('http://x.y'), '');
 
 // 8. CSV 27 cột và file cũ 23 cột.
 const csv = serializeMembersCsv(r1.added);
-check('CSV mới có 28 cột (gồm hien_thi_in)', csv.replace(/^﻿/, '').split(/\r?\n/)[0].split(',').length, 28);
+check('CSV mới có 27 cột', csv.replace(/^﻿/, '').split(/\r?\n/)[0].split(',').length, 27);
 const back = parseCSVToMembers(csv);
 check('CSV 27 cột đọc lại giữ biệt danh', back.members.find((m) => m.ho_ten === 'MẪU VĂN BÌNH')?.biet_danh, 'Cụ Đồ');
 const old23 = csv.replace(/^﻿/, '').split(/\r?\n/).filter(Boolean).map((l) => l.split(',').slice(0, 23).join(',')).join('\n');
