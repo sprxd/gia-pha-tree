@@ -145,6 +145,7 @@ function stripToDbMember(m: Member, ctx?: ChangeContext) {
     doi: Number(m.doi) || 1,
     id_bo: m.id_bo ?? '',
     id_chong: m.id_chong ?? '',
+    id_vo: m.id_vo ?? '',
     thu_tu: Number(m.thu_tu) || 1,
     trang_thai: applyGioStatus(m).trang_thai,
     nam_sinh: m.nam_sinh ?? '',
@@ -212,7 +213,7 @@ export function isMissingConfirmationError(error: {
 /** Lệnh 013: 3 cột mới của members. */
 export const MO_PHAN_COLUMNS = ['biet_danh', 'noi_an_tang', 'link_ban_do'] as const;
 
-/** Lỗi do chưa chạy 0001_nhap_lieu.sql (thiếu cột biet_danh/noi_an_tang/link_ban_do)? */
+/** Lỗi do chưa chạy 013-nhap-lieu.sql (thiếu cột biet_danh/noi_an_tang/link_ban_do)? */
 export function isMissingMoPhanColumnError(error: { message?: string; code?: string } | null | undefined): boolean {
   if (!error) return false;
   const msg = error.message ?? '';
@@ -272,11 +273,12 @@ function normalizeMemberRow(row: any): Member {
     id: String(row.id ?? '').trim(),
     // Hiển thị luôn hoa hoàn toàn, kể cả bản ghi cũ còn chữ thường.
     ho_ten: normalizeHoTen(row.ho_ten),
-    vai_tro: ['xuat_dinh', 'vo_dau', 'con_gai'].includes(row.vai_tro) ? row.vai_tro : 'xuat_dinh',
+    vai_tro: ['xuat_dinh', 'vo_dau', 'con_gai', 'chong_re'].includes(row.vai_tro) ? row.vai_tro : 'xuat_dinh',
     gioi_tinh: row.gioi_tinh === 'Nu' ? 'Nu' : 'Nam',
     doi: Math.max(1, Number(row.doi) || 1),
     id_bo: String(row.id_bo ?? '').trim(),
     id_chong: String(row.id_chong ?? '').trim(),
+    id_vo: String(row.id_vo ?? '').trim(),
     thu_tu: Math.max(1, Number(row.thu_tu) || 1),
     trang_thai:
       row.trang_thai === 'da_mat' || String(row.ngay_gio_am ?? '').trim() ? 'da_mat' : 'con_song',
@@ -1811,6 +1813,7 @@ export function useGenealogyStore() {
           doi: 1,
           id_bo: '',
           id_chong: '',
+          id_vo: '',
           thu_tu: 1,
           trang_thai: 'con_song',
           nam_sinh: '',
@@ -2748,7 +2751,7 @@ export function useGenealogyStore() {
         const missing = /add_grave_photo|schema cache|could not find/i.test(rpcError.message);
         throw new Error(
           missing
-            ? 'Ảnh mộ chưa kích hoạt — Admin cần chạy supabase/migrations/0001_nhap_lieu.sql trên Supabase.'
+            ? 'Ảnh mộ chưa kích hoạt — Admin cần chạy supabase/013-nhap-lieu.sql trên Supabase.'
             : /Toi da 3/.test(rpcError.message)
               ? replace
                 ? 'Còn ảnh cũ chưa gỡ nên chưa thay được. Nhờ Admin chạy SQL 031 hoặc gỡ ảnh cũ trong mục Mộ phần.'
@@ -2844,7 +2847,7 @@ export function useGenealogyStore() {
       if (error) {
         throw new Error(
           /de_xuat_xoa_anh|schema cache|could not find/i.test(error.message)
-            ? 'Xóa ảnh chưa kích hoạt — Admin cần chạy supabase/migrations/0002_xoa_anh.sql trên Supabase.'
+            ? 'Xóa ảnh chưa kích hoạt — Admin cần chạy supabase/031-xoa-anh.sql trên Supabase.'
             : `Không gửi được đề xuất xóa ảnh: ${error.message}`,
         );
       }
