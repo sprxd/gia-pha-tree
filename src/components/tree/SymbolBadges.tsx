@@ -40,7 +40,7 @@ export function SymbolBadges({ symbols }: { symbols: PersonSymbols }) {
         </span>
       )}
       {symbols.flower === 'green' && (
-        <span className={`${base} px-0.5 py-px text-[9px] bg-emerald-100 text-emerald-800 border-emerald-300`} title="Con rể">◆</span>
+        <span className={`${base} px-0.5 py-px text-[9px] bg-emerald-100 text-emerald-800 border-emerald-300`} title="rể">◆</span>
       )}
       {symbols.isEldestSon && (
         <span
