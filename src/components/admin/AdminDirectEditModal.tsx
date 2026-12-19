@@ -418,7 +418,7 @@ export const AdminDirectEditModal: React.FC<AdminDirectEditModalProps> = ({
               {isNew ? '➕ Thêm Thành Viên Mới (Admin)' : `🛠️ Admin Sửa Trực Tiếp: ${draft.ho_ten}`}
             </h2>
             <p className="text-xs text-amber-200/90">
-              Chỉnh sửa đầy đủ thông tin • Có nút Hoàn tác
+              Chỉnh sửa toàn bộ 27 cột chuẩn CSV • Hỗ trợ nút Hoàn tác (Undo)
             </p>
           </div>
           <button
