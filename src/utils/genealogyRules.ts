@@ -245,6 +245,9 @@ export function compareSiblings(a: Member, b: Member): number {
   return da - db || a.thu_tu - b.thu_tu || a.id.localeCompare(b.id);
 }
 
+/** Tên export tương thích cho các module poster đang dùng siblingComparator. */
+export const siblingComparator: typeof compareSiblings = compareSiblings;
+
 /** Con thuộc dãy thứ tự anh chị em (suất đinh/con gái nối theo id_bo). */
 function isNumberedChild(m: Member): boolean {
   return (m.vai_tro === 'xuat_dinh' || m.vai_tro === 'con_gai') && Boolean(String(m.id_bo || '').trim());
