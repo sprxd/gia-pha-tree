@@ -101,7 +101,7 @@ export function parseCSVToMembers(content: string): {
     seen.add(id);
     const vaiTroRaw = get('vai_tro');
     const vai_tro: VaiTro =
-      vaiTroRaw === 'vo_dau' ? 'vo_dau' : vaiTroRaw === 'con_gai' ? 'con_gai' : vaiTroRaw === 'chong_re' ? 'chong_re' : 'xuat_dinh';
+      vaiTroRaw === 'vo_dau' ? 'vo_dau' : vaiTroRaw === 'con_gai' ? 'con_gai' : 'xuat_dinh';
     const gioiTinhRaw = get('gioi_tinh');
     const gioi_tinh: GioiTinh =
       gioiTinhRaw === 'Nu' || vai_tro !== 'xuat_dinh'
@@ -121,7 +121,6 @@ export function parseCSVToMembers(content: string): {
       doi: Math.max(1, parseInt(r[colIdx.doi] ?? '1', 10) || 1),
       id_bo: get('id_bo'),
       id_chong: get('id_chong'),
-      id_vo: get('id_vo'),
       thu_tu: Math.max(1, parseInt(get('thu_tu') || '1', 10) || 1),
       trang_thai,
       nam_sinh: get('nam_sinh'),

@@ -67,10 +67,6 @@ function bloodChain(m: Member, ctx: Ctx): { chain: Member[]; brokenAt: Member | 
 
 /** Người đứng trong đường máu thay cho m: vợ thì là chồng, còn lại là chính m. */
 function anchorOf(m: Member, ctx: Ctx): Member | null {
-  if (m.vai_tro === 'chong_re') {
-    const wife = m.id_vo ? ctx.byId.get(m.id_vo) : undefined;
-    return wife?.vai_tro === 'con_gai' ? wife : null;
-  }
   if (m.vai_tro !== 'vo_dau') return m;
   const h = m.id_chong ? ctx.byId.get(m.id_chong) : undefined;
   return h && h.vai_tro !== 'vo_dau' ? h : null;

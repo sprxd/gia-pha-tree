@@ -59,10 +59,6 @@ export function lineageText(m: Member, byId: Map<string, Member>): string {
     const hf = h.id_bo ? byId.get(h.id_bo) : undefined;
     return `vợ ông ${tenDep(h)}${hf ? `, dâu ${goi(hf)} ${tenDep(hf)}` : ''}`;
   }
-  if (m.vai_tro === 'chong_re') {
-    const w = m.id_vo ? byId.get(m.id_vo) : undefined;
-    return w ? `chồng của ${tenDep(w)} (con gái trong họ)` : 'Con rể — chưa nối vợ';
-  }
   const f = m.id_bo ? byId.get(m.id_bo) : undefined;
   if (!f) return m.doi <= 1 ? 'Thủy tổ' : 'Chưa nối bố';
   const gf = f.id_bo ? byId.get(f.id_bo) : undefined;
@@ -87,7 +83,7 @@ export function buildPersonIndex(members: Member[]): PersonIndex {
   for (const m of members) {
     const father = m.id_bo ? byId.get(m.id_bo) : undefined;
     const grandfather = father?.id_bo ? byId.get(father.id_bo) : undefined;
-    const husband = m.id_chong ? byId.get(m.id_chong) : m.id_vo ? byId.get(m.id_vo) : m.vai_tro === 'con_gai' ? members.find((x) => x.vai_tro === 'chong_re' && x.id_vo === m.id) : undefined;
+    const husband = m.id_chong ? byId.get(m.id_chong) : undefined;
     const chiHead = chiOf.get(m.id);
     const chiLabel = chiHead ? `Chi ${goi(chiHead)} ${tenDep(chiHead)}` : 'Đời trên các chi';
     const lineage = lineageText(m, byId);

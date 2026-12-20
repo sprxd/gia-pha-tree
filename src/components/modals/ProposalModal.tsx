@@ -175,23 +175,19 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
       };
     }
     if (forMode === 'add_spouse') {
-      const addingSonInLaw = member.vai_tro === 'con_gai';
-      const existingPartners = allMembers.filter(
-        (m) => addingSonInLaw
-          ? m.vai_tro === 'chong_re' && m.id_vo === member.id
-          : m.vai_tro === 'vo_dau' && m.id_chong === member.id
+      const existingWives = allMembers.filter(
+        (m) => m.vai_tro === 'vo_dau' && m.id_chong === member.id
       );
       const nextWifeOrder =
-        existingPartners.length > 0 ? Math.max(...existingPartners.map((w) => w.thu_tu)) + 1 : 1;
+        existingWives.length > 0 ? Math.max(...existingWives.map((w) => w.thu_tu)) + 1 : 1;
       return {
-        id: generateNextMemberId(member.doi, addingSonInLaw ? 'chong_re' : 'vo_dau', member.id),
+        id: generateNextMemberId(member.doi, 'vo_dau', member.id),
         ho_ten: '',
-        vai_tro: addingSonInLaw ? 'chong_re' : 'vo_dau',
-        gioi_tinh: addingSonInLaw ? 'Nam' : 'Nu',
+        vai_tro: 'vo_dau',
+        gioi_tinh: 'Nu',
         doi: member.doi,
         id_bo: '',
-        id_chong: '',
-        id_vo: addingSonInLaw ? member.id : '',
+        id_chong: member.id,
         thu_tu: nextWifeOrder,
         trang_thai: 'con_song',
         nam_sinh: '',
@@ -205,7 +201,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
         giai_thuong: '',
         so_dien_thoai: '',
         dia_chi: '',
-        ghi_chu: addingSonInLaw ? `Chồng của ${member.ho_ten}` : `Vợ của ${member.ho_ten}`,
+        ghi_chu: `Vợ của ${member.ho_ten}`,
         biet_danh: '',
         noi_an_tang: '',
         link_ban_do: '',
@@ -327,7 +323,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
   const pickResults = useMemo(() => {
     const pool = allMembers.filter((m) => {
       if (pickIntent === 'add_child') return m.vai_tro !== 'vo_dau';
-      if (pickIntent === 'add_spouse') return m.vai_tro === 'xuat_dinh' || m.vai_tro === 'con_gai';
+      if (pickIntent === 'add_spouse') return m.vai_tro === 'xuat_dinh';
       return true;
     });
     // Cùng xếp hạng với tìm kiếm chính: nguyên cụm/đúng dấu trước.
@@ -642,7 +638,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
                   pickIntent === 'add_spouse'
-                    ? 'Tìm người chồng hoặc con gái: gõ tên'
+                    ? 'Tìm chồng: gõ tên, vd: van binh'
                     : pickIntent === 'add_child'
                       ? 'Tìm bố/mẹ: gõ tên, vd: van thu'
                       : 'Tìm họ tên hoặc biệt danh, vd: van an'
@@ -727,10 +723,10 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   className="w-full min-h-[52px] text-left px-4 py-3 rounded-xl border-2 border-red-800 bg-white hover:bg-red-50 cursor-pointer touch-manipulation"
                 >
                   <span className="block text-base font-bold text-red-900">
-                    Thêm vợ hoặc con rể
+                    Thêm vợ
                   </span>
                   <span className="block text-sm text-stone-600">
-                    Chọn chồng để thêm vợ, hoặc chọn con gái để thêm con rể
+                    Chọn chồng trước, rồi điền tên vợ
                   </span>
                 </button>
                 <button
@@ -799,7 +795,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
             )}
 
             {/* Mode Tabs (Edit current vs Add child vs Add spouse) */}
-            {!editOnly && (activeMember.vai_tro === 'xuat_dinh' || activeMember.vai_tro === 'con_gai') && (
+            {!editOnly && activeMember.vai_tro !== 'vo_dau' && (
               <div className="flex flex-wrap gap-1.5 p-1 bg-stone-200/70 rounded-xl">
                 <button
                   type="button"
@@ -823,7 +819,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 >
                   👶 Thêm Con mới (Đời {activeMember.doi + 1})
                 </button>
-                {(activeMember.vai_tro === 'xuat_dinh' || activeMember.vai_tro === 'con_gai') && (
+                {activeMember.vai_tro === 'xuat_dinh' && (
                 <button
                   type="button"
                   onClick={() => switchMode('add_spouse')}
@@ -833,8 +829,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                       : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
-                  {activeMember.vai_tro === 'con_gai' ? '🤵 Thêm chồng (con rể)' : <>💍 Thêm vợ
-                  </>}
+                  💍 Thêm vợ
                 </button>
                 )}
               </div>
@@ -986,7 +981,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                       }
                     >
                       <label className="block font-semibold text-stone-700 mb-1">
-                        {col === 'thu_tu' && draft.vai_tro === 'vo_dau' && draft.id_chong ? 'Thứ tự vợ' : col === 'thu_tu' && draft.vai_tro === 'chong_re' ? 'Thứ tự con rể' : FIELD_LABELS[col]}
+                        {col === 'thu_tu' && draft.vai_tro === 'vo_dau' && draft.id_chong ? 'Thứ tự vợ' : FIELD_LABELS[col]}
                         {TRO_GIUP_THEO_O[col] ? <HelpButton topic={TRO_GIUP_THEO_O[col]!} className="ml-1" /> : null}
                         {isChanged && (
                           <span className="ml-1.5 text-[10px] text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded font-bold">

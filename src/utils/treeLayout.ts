@@ -1,5 +1,5 @@
 import { Member } from '../types/genealogy';
-import { compareSiblings, computeEldestSonIds, getPersonSymbols, isStandaloneDaughterInLaw } from './genealogyRules';
+import { computeEldestSonIds, getPersonSymbols, isStandaloneDaughterInLaw, siblingComparator } from './genealogyRules';
 
 export const CARD_WIDTH = 204;
 // Family card height is computed per card (see familyCardHeight): the header bar,
@@ -322,16 +322,7 @@ export function buildOrgTreeLayout(
   const primaryCandidates: Member[] = [];
 
   for (const m of members) {
-    if (m.vai_tro === 'chong_re') {
-      const wife = m.id_vo ? byId.get(m.id_vo) : undefined;
-      if (wife?.vai_tro === 'con_gai') {
-        const list = wivesByHusband.get(wife.id) ?? [];
-        list.push(m);
-        wivesByHusband.set(wife.id, list);
-      } else if (!onlyDoi || m.doi === onlyDoi) {
-        unlinkedMembers.push(m);
-      }
-    } else if (m.vai_tro === 'vo_dau') {
+    if (m.vai_tro === 'vo_dau') {
       const husband = m.id_chong ? byId.get(m.id_chong) : undefined;
       if (husband && husband.vai_tro === 'xuat_dinh') {
         const list = wivesByHusband.get(husband.id) ?? [];
@@ -349,7 +340,6 @@ export function buildOrgTreeLayout(
     }
   }
 
-  // Sort spouses (wives and sons-in-law) by thu_tu ascending.
   // Sort wives by thu_tu ascending (1, 2, 3...)
   for (const list of wivesByHusband.values()) {
     list.sort((a, b) => a.thu_tu - b.thu_tu || a.id.localeCompare(b.id));
@@ -375,9 +365,11 @@ export function buildOrgTreeLayout(
     }
   }
 
-  // Sort children by thu_tu ascending (left -> right: oldest child on left, youngest on right)
+  // Anh chị em trái -> phải: gom theo mẹ (con vợ cả trái, con vợ hai phải,
+  // chưa rõ mẹ cuối), trong mẹ theo thu_tu/tuổi; con dâu chưa rõ chồng cuối.
+  const bySiblingOrder = siblingComparator(members);
   for (const list of childrenByFather.values()) {
-    list.sort(compareSiblings); // con dâu chưa rõ chồng xếp cuối anh chị em
+    list.sort(bySiblingOrder);
   }
   roots.sort((a, b) => a.thu_tu - b.thu_tu || a.id.localeCompare(b.id));
 
@@ -403,7 +395,7 @@ export function buildOrgTreeLayout(
     pool.sort((a, b) => {
       const oa = treeOrder.get(a.id) ?? Number.MAX_SAFE_INTEGER;
       const ob = treeOrder.get(b.id) ?? Number.MAX_SAFE_INTEGER;
-      return oa - ob || compareSiblings(a, b);
+      return oa - ob || bySiblingOrder(a, b);
     });
     activeRoots = pool;
   } else
@@ -412,8 +404,6 @@ export function buildOrgTreeLayout(
     if (target) {
       if (target.vai_tro === 'vo_dau' && target.id_chong && byId.get(target.id_chong)) {
         activeRoots = [byId.get(target.id_chong)!];
-      } else if (target.vai_tro === 'chong_re' && target.id_vo && byId.get(target.id_vo)) {
-        activeRoots = [byId.get(target.id_vo)!];
       } else {
         activeRoots = [target];
       }

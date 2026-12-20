@@ -6,7 +6,6 @@ export const CSV_COLUMNS = [
   'doi',
   'id_bo',
   'id_chong',
-  'id_vo',
   'thu_tu',
   'trang_thai',
   'nam_sinh',
@@ -32,11 +31,11 @@ export const CSV_COLUMNS = [
 ] as const;
 
 /** Lệnh 013: các cột mới, file cũ thiếu vẫn nhập được (để trống). */
-export const OPTIONAL_CSV_COLUMNS = ['id_me', 'id_vo', 'biet_danh', 'noi_an_tang', 'link_ban_do', 'hien_thi_in'] as const;
+export const OPTIONAL_CSV_COLUMNS = ['id_me', 'biet_danh', 'noi_an_tang', 'link_ban_do', 'hien_thi_in'] as const;
 
 export type CsvColumnKey = (typeof CSV_COLUMNS)[number];
 
-export type VaiTro = 'xuat_dinh' | 'vo_dau' | 'con_gai' | 'chong_re';
+export type VaiTro = 'xuat_dinh' | 'vo_dau' | 'con_gai';
 
 /** Mục 4 (12/12/2026): trạng thái xác nhận cả họ của một người. */
 export type XacNhanStatus = 'chua' | 'cho_duyet' | 'da_xac_nhan' | 'tranh_chap';
@@ -58,8 +57,6 @@ export interface Member {
   doi: number;
   id_bo: string;
   id_chong: string;
-  /** ID người vợ liên kết với thành viên có vai trò chong_re. */
-  id_vo?: string;
   thu_tu: number;
   trang_thai: TrangThai;
   nam_sinh: string;
@@ -103,8 +100,6 @@ export interface NewMemberInput {
   doi: number;
   id_bo: string;
   id_chong: string;
-  /** ID người vợ liên kết với thành viên có vai trò chong_re. */
-  id_vo?: string;
   thu_tu: number;
   trang_thai: TrangThai;
   nam_sinh: string;
@@ -246,7 +241,6 @@ export const FIELD_LABELS: Record<CsvColumnKey, string> = {
   doi: 'Đời thứ',
   id_bo: 'Bố',
   id_chong: 'Chồng',
-  id_vo: 'Vợ (liên kết con rể)',
   thu_tu: 'Thứ tự',
   trang_thai: 'Trạng thái',
   // Lệnh 028: gia phả chỉ cần năm sinh, năm mất (ngày giỗ ở ô riêng).
@@ -274,7 +268,6 @@ export const VAI_TRO_LABELS: Record<VaiTro, string> = {
   xuat_dinh: 'Suất đinh',
   vo_dau: 'Vợ / Con dâu',
   con_gai: 'Con gái',
-  chong_re: 'Con rể',
 };
 
 export const TRANG_THAI_LABELS: Record<TrangThai, string> = {
