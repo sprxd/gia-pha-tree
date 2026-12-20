@@ -802,11 +802,7 @@ export function MemberDetailDrawer({
             và cần Admin phê duyệt trước khi áp dụng.
           </p>
         </div>
-        </div>
-        <div
-          data-vung="chan"
-          className="shrink-0 border-t border-stone-200 bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] space-y-2 max-h-[45dvh] overflow-y-auto overscroll-contain shadow-[0_-4px_10px_rgba(0,0,0,0.06)]"
-        >
+        
           {onConfirmMember && (
             <div
               id="xac-nhan-cuoi-ho-so"
