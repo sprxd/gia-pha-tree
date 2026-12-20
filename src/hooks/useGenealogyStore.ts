@@ -145,7 +145,6 @@ function stripToDbMember(m: Member, ctx?: ChangeContext) {
     doi: Number(m.doi) || 1,
     id_bo: m.id_bo ?? '',
     id_chong: m.id_chong ?? '',
-    id_vo: m.id_vo ?? '',
     thu_tu: Number(m.thu_tu) || 1,
     trang_thai: applyGioStatus(m).trang_thai,
     nam_sinh: m.nam_sinh ?? '',
@@ -273,12 +272,11 @@ function normalizeMemberRow(row: any): Member {
     id: String(row.id ?? '').trim(),
     // Hiển thị luôn hoa hoàn toàn, kể cả bản ghi cũ còn chữ thường.
     ho_ten: normalizeHoTen(row.ho_ten),
-    vai_tro: ['xuat_dinh', 'vo_dau', 'con_gai', 'chong_re'].includes(row.vai_tro) ? row.vai_tro : 'xuat_dinh',
+    vai_tro: ['xuat_dinh', 'vo_dau', 'con_gai'].includes(row.vai_tro) ? row.vai_tro : 'xuat_dinh',
     gioi_tinh: row.gioi_tinh === 'Nu' ? 'Nu' : 'Nam',
     doi: Math.max(1, Number(row.doi) || 1),
     id_bo: String(row.id_bo ?? '').trim(),
     id_chong: String(row.id_chong ?? '').trim(),
-    id_vo: String(row.id_vo ?? '').trim(),
     thu_tu: Math.max(1, Number(row.thu_tu) || 1),
     trang_thai:
       row.trang_thai === 'da_mat' || String(row.ngay_gio_am ?? '').trim() ? 'da_mat' : 'con_song',

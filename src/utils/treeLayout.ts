@@ -322,16 +322,7 @@ export function buildOrgTreeLayout(
   const primaryCandidates: Member[] = [];
 
   for (const m of members) {
-    if (m.vai_tro === 'chong_re') {
-      const wife = m.id_vo ? byId.get(m.id_vo) : undefined;
-      if (wife && wife.vai_tro === 'con_gai') {
-        const list = wivesByHusband.get(wife.id) ?? [];
-        list.push(m);
-        wivesByHusband.set(wife.id, list);
-      } else if (!onlyDoi || m.doi === onlyDoi) {
-        unlinkedMembers.push(m);
-      }
-    } else if (m.vai_tro === 'vo_dau') {
+    if (m.vai_tro === 'vo_dau') {
       const husband = m.id_chong ? byId.get(m.id_chong) : undefined;
       if (husband && husband.vai_tro === 'xuat_dinh') {
         const list = wivesByHusband.get(husband.id) ?? [];

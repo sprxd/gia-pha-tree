@@ -51,7 +51,7 @@ interface Props {
   onClose: () => void;
   onNavigateToMember: (m: Member) => void;
   onFocusSubtree: (id: string) => void;
-  onOpenProposalModal: (member: Member, mode?: 'edit' | 'add_child' | 'add_spouse' | 'add_husband') => void;
+  onOpenProposalModal: (member: Member, mode?: 'edit' | 'add_child' | 'add_spouse') => void;
   onOpenDirectAdminEdit: (member: Member) => void;
   onOpenKinshipFromMember: (member: Member) => void;
   /** Nhật ký sửa: đọc lịch sử của người này + Admin khôi phục giá trị cũ. */
@@ -489,10 +489,6 @@ export function MemberDetailDrawer({
               {showsHusbandInfo(member) && (
                 <InfoItem label="Thông tin nhà chồng" value={member.thong_tin_chong || '—'} />
               )}
-              {member.vai_tro === 'con_gai' && (() => {
-                const sonInLaw = allMembers.find((m) => m.vai_tro === 'chong_re' && m.id_vo === member.id);
-                return <InfoItem label="Con rể" value={sonInLaw ? `${sonInLaw.ho_ten} (Mã: ${sonInLaw.id})` : 'Chưa khai báo'} />;
-              })()}
               <InfoItem label="Ghi chú" value={member.ghi_chu || '—'} />
               <label className="flex items-center gap-3 min-h-[44px] cursor-pointer font-semibold text-stone-800">
                 <input
@@ -792,14 +788,14 @@ export function MemberDetailDrawer({
           </section>
 
 
-          {role === 'admin' && fetchMemberChanges && (
-  <MemberHistorySection
-    member={member}
-    role={role}
-    fetchMemberChanges={fetchMemberChanges}
-    onRestoreChange={onRestoreChange}
-  />
-)}
+          {fetchMemberChanges && (
+            <MemberHistorySection
+              member={member}
+              role={role}
+              fetchMemberChanges={fetchMemberChanges}
+              onRestoreChange={onRestoreChange}
+            />
+          )}
 
           <p className="flex items-start gap-1.5 text-base text-stone-500 ">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> Mọi thay đổi đều tạo đề xuất
@@ -928,11 +924,6 @@ export function MemberDetailDrawer({
                 onClick={() => onOpenProposalModal(member, 'add_child')}
               >
                 <UserPlus className="w-3.5 h-3.5" /> Thêm con
-              </button>
-            )}
-            {member.vai_tro === 'con_gai' && (
-              <button type="button" className="px-2.5 py-1.5 rounded-xl bg-white border border-blue-300 hover:bg-blue-50 text-sm font-bold flex items-center gap-1 cursor-pointer" onClick={() => onOpenProposalModal(member, 'add_husband')}>
-                <HeartHandshake className="w-3.5 h-3.5" /> Thêm chồng
               </button>
             )}
             {member.vai_tro === 'xuat_dinh' && (

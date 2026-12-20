@@ -21,7 +21,7 @@ export function useAppModals() {
   const [proposalState, setProposalState] = useState<{
     open: boolean;
     member: Member | null;
-    mode: 'edit' | 'add_child' | 'add_spouse' | 'add_husband';
+    mode: 'edit' | 'add_child' | 'add_spouse';
     fromConfirmation?: boolean;
     senderName?: string;
     senderRelation?: string;

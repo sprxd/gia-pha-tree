@@ -26,7 +26,7 @@ import {
 interface ProposalModalProps {
   open: boolean;
   targetMember: Member | null;
-  initialMode?: 'edit' | 'add_child' | 'add_spouse' | 'add_husband';
+  initialMode?: 'edit' | 'add_child' | 'add_spouse';
   allMembers: Member[];
   pendingRequests: PendingRequest[];
   role: UserRole;
@@ -79,16 +79,8 @@ const EDITABLE_PROFILE_FIELDS: CsvColumnKey[] = [
 ];
 
 
-type ProposalMode = 'edit' | 'add_child' | 'add_spouse' | 'add_husband';
-const DEATH_ONLY_FIELDS = new Set([
-  'ngay_mat',
-  'ngay_gio_am',
-  'noi_an_tang',
-  'link_ban_do',
-]);
+type ProposalMode = 'edit' | 'add_child' | 'add_spouse';
 
-const showsDeathInfo = (m: { trang_thai?: string | null }) =>
-  m.trang_thai === 'da_mat';
 export const ProposalModal: React.FC<ProposalModalProps> = ({
   open,
   targetMember,
@@ -111,7 +103,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
 
-  const [mode, setMode] = useState<'edit' | 'add_child' | 'add_spouse' | 'add_husband'>(initialMode);
+  const [mode, setMode] = useState<'edit' | 'add_child' | 'add_spouse'>(initialMode);
   const [reqType, setReqType] = useState<RequestType>('CAP_NHAT_MOI');
   const [senderName, setSenderName] = useState(() => {
     try {
@@ -180,16 +172,6 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
         noi_an_tang: '',
         link_ban_do: '',
         hien_thi_in: '1',
-      };
-    }
-    if (forMode === 'add_husband') {
-      return {
-        id: (() => { let i = 1; while (allMembers.some((m) => m.id === `${member.id}_R${i}`)) i++; return `${member.id}_R${i}`; })(), ho_ten: '', vai_tro: 'chong_re', gioi_tinh: 'Nam',
-        doi: member.doi, id_bo: '', id_chong: '', id_vo: member.id, thu_tu: 1,
-        trang_thai: 'con_song', nam_sinh: '', ngay_mat: '', ngay_gio_am: '',
-        thong_tin_chong: '', nghe_nghiep: '', noi_cong_tac: '', hoc_vi: '', hoc_ham: '',
-        giai_thuong: '', so_dien_thoai: '', dia_chi: '', ghi_chu: `Chồng của ${member.ho_ten}`,
-        biet_danh: '', noi_an_tang: '', link_ban_do: '', hien_thi_in: '1',
       };
     }
     if (forMode === 'add_spouse') {
@@ -286,7 +268,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
     if (!activeMember) return {};
     const changes: Record<string, FieldDelta> = {};
 
-    if (mode === 'add_child' || mode === 'add_spouse' || mode === 'add_husband') {
+    if (mode === 'add_child' || mode === 'add_spouse') {
       changes._action = { old: '', new: 'CREATE_MEMBER' };
       for (const col of CSV_COLUMNS) {
         if (col === 'chua_xac_minh' || col === 'id_me') continue;
@@ -342,7 +324,6 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
     const pool = allMembers.filter((m) => {
       if (pickIntent === 'add_child') return m.vai_tro !== 'vo_dau';
       if (pickIntent === 'add_spouse') return m.vai_tro === 'xuat_dinh';
-      if (pickIntent === 'add_husband') return m.vai_tro === 'con_gai';
       return true;
     });
     // Cùng xếp hạng với tìm kiếm chính: nguyên cụm/đúng dấu trước.
@@ -402,8 +383,11 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
       setErrorMsg('Vui lòng nhập Họ tên người gửi đề xuất.');
       return;
     }
-    
-    if ((mode === 'add_child' || mode === 'add_spouse' || mode === 'add_husband') && !String(draft.ho_ten ?? '').trim()) {
+    if (!note.trim()) {
+      setErrorMsg('Vui lòng nhập Ghi chú (Note) mô tả nội dung/nguồn thông tin.');
+      return;
+    }
+    if ((mode === 'add_child' || mode === 'add_spouse') && !String(draft.ho_ten ?? '').trim()) {
       setErrorMsg('Vui lòng nhập Họ và tên thành viên mới.');
       return;
     }
@@ -437,7 +421,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
       }
 
       const finalTargetId =
-        mode === 'add_child' || mode === 'add_spouse' || mode === 'add_husband'
+        mode === 'add_child' || mode === 'add_spouse'
           ? String(draft.id)
           : activeMember.id;
 
@@ -548,7 +532,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   <UserPlus className="w-5 h-5" /> Thêm mới người
                 </div>
                 <p className="text-sm text-stone-600">
-                  Người chưa có trong gia phả thì chọn một trong các cách dưới đây. Đề xuất gửi
+                  Người chưa có trong gia phả thì chọn một trong ba cách dưới đây. Đề xuất gửi
                   Admin duyệt rồi mới lên cây.
                 </p>
                 <button
@@ -582,10 +566,6 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   <span className="block text-sm text-stone-600">
                     Chọn chồng trước, rồi điền tên vợ
                   </span>
-                </button>
-                <button type="button" onClick={() => { setPickIntent('add_husband'); setPresetChildRole(null); setSearchQuery(''); }} className="w-full min-h-[52px] text-left px-4 py-3 rounded-xl border-2 border-blue-700 bg-white hover:bg-blue-50 cursor-pointer touch-manipulation">
-                  <span className="block text-base font-bold text-blue-900">Thêm chồng cho con gái</span>
-                  <span className="block text-sm text-stone-600">Chọn con gái trước, tạo hồ sơ con rể có mã riêng</span>
                 </button>
                 <button
                   type="button"
@@ -625,8 +605,8 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 {pickIntent === 'add_child' &&
                   presetChildRole === 'vo_dau' &&
                   'Thêm con dâu chưa rõ chồng — chọn bố/mẹ đời trước'}
-                {pickIntent === 'add_spouse' && 'Thêm vợ — chọn chồng'}
-                {pickIntent === 'add_husband' && 'Thêm chồng — chọn con gái'}
+                {pickIntent === 'add_spouse' &&
+                  'Thêm vợ — chọn chồng'}
               </div>
               <p className="text-sm text-stone-600 mt-1">
                 {pickIntent === 'edit'
@@ -659,9 +639,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 placeholder={
                   pickIntent === 'add_spouse'
                     ? 'Tìm chồng: gõ tên, vd: van binh'
-                    : pickIntent === 'add_husband'
-                      ? 'Tìm con gái: gõ tên'
-                      : pickIntent === 'add_child'
+                    : pickIntent === 'add_child'
                       ? 'Tìm bố/mẹ: gõ tên, vd: van thu'
                       : 'Tìm họ tên hoặc biệt danh, vd: van an'
                 }
@@ -716,7 +694,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   <UserPlus className="w-5 h-5" /> Thêm mới người
                 </div>
                 <p className="text-sm text-stone-600">
-                  Người chưa có trong gia phả thì chọn một trong các cách dưới đây. Đề xuất gửi
+                  Người chưa có trong gia phả thì chọn một trong ba cách dưới đây. Đề xuất gửi
                   Admin duyệt rồi mới lên cây.
                 </p>
                 <button
@@ -750,10 +728,6 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   <span className="block text-sm text-stone-600">
                     Chọn chồng trước, rồi điền tên vợ
                   </span>
-                </button>
-                <button type="button" onClick={() => { setPickIntent('add_husband'); setPresetChildRole(null); setSearchQuery(''); }} className="w-full min-h-[52px] text-left px-4 py-3 rounded-xl border-2 border-blue-700 bg-white hover:bg-blue-50 cursor-pointer touch-manipulation">
-                  <span className="block text-base font-bold text-blue-900">Thêm chồng cho con gái</span>
-                  <span className="block text-sm text-stone-600">Chọn con gái trước, tạo hồ sơ con rể có mã riêng</span>
                 </button>
                 <button
                   type="button"
@@ -795,7 +769,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   ? 'Đang sửa hồ sơ của'
                   : mode === 'add_child'
                     ? 'Thêm con cho'
-                    : mode === 'add_husband' ? 'Thêm chồng cho' : 'Thêm vợ cho'}
+                    : 'Thêm vợ cho'}
               </div>
               <div className="text-lg font-extrabold leading-tight">{activeMember.ho_ten}</div>
               <div className="text-xs text-red-100">
@@ -804,7 +778,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 {activeMember.ngay_gio_am ? ` • Giỗ ${activeMember.ngay_gio_am}` : ''}
               </div>
               <div className="text-[11px] text-red-200 mt-1">
-                {mode === 'add_husband' ? 'Hồ sơ con rể sẽ có mã riêng và liên kết với con gái đã chọn.' : 'Kiểm tra đúng người này trước khi điền — chồng và vợ nằm chung một ô trên cây.'}
+                Kiểm tra đúng người này trước khi điền — chồng và vợ nằm chung một ô trên cây.
               </div>
             </div>
             {/* Notice if target already has pending requests in FIFO queue */}
@@ -900,10 +874,11 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
               </div>
               <div>
                 <label className="block font-semibold text-stone-700 mb-1">
-                  Ghi chú / Lý do cập nhật
+                  Ghi chú / Lý do cập nhật (Note bắt buộc) <span className="text-red-600">*</span>
                 </label>
                 <textarea
                   rows={2}
+                  required
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="VD: Bổ sung ngày giỗ âm lịch theo bia mộ tại nghĩa trang dòng họ / Thêm cháu mới sinh năm 2026..."
@@ -987,28 +962,24 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   Ngày giỗ ở cột trái, Năm mất cột phải thẳng dưới Năm sinh. Điện thoại 1 cột
                   giữ thứ tự Năm sinh, Năm mất, Ngày giỗ. Chỉ đổi chỗ hiện, không đổi dữ liệu. */}
               <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-flow-row-dense gap-3">
-  {editableFields.map((col) => {
-    if (col === 'thong_tin_chong' && draft.vai_tro !== 'con_gai') return null;
+                {editableFields.map((col) => {
+                  if (col === 'thong_tin_chong' && draft.vai_tro !== 'con_gai') return null;
+                  // Lệnh 025: người đã mất không nhập SĐT, địa chỉ cư trú.
+                  if (isContactField(col) && !showsContactInfo(draft as { trang_thai?: string })) return null;
 
-    // Người đã mất không nhập SĐT, địa chỉ cư trú.
-    if (isContactField(col) && !showsContactInfo(draft as { trang_thai?: string })) return null;
+                  const isChanged =
+                    mode === 'edit' &&
+                    String(activeMember[col] ?? '').trim() !== String(draft[col] ?? '').trim();
 
-    // Người còn sống không hiển thị thông tin mất.
-    if (DEATH_ONLY_FIELDS.has(col) && !showsDeathInfo(draft as { trang_thai?: string })) return null;
-
-    const isChanged =
-      mode === 'edit' &&
-      String(activeMember[col] ?? '').trim() !== String(draft[col] ?? '').trim();
-
-    return (
-      <div
-        key={col}
-        className={
-          col === 'ghi_chu' || col === 'dia_chi' || col === 'noi_an_tang' || col === 'link_ban_do'
-            ? 'sm:col-span-2'
-            : col === 'ngay_mat' ? 'sm:col-start-2' : col === 'ngay_gio_am' ? 'sm:col-start-1' : ''
-        }
-      >
+                  return (
+                    <div
+                      key={col}
+                      className={
+                        col === 'ghi_chu' || col === 'dia_chi' || col === 'noi_an_tang' || col === 'link_ban_do'
+                          ? 'sm:col-span-2'
+                          : col === 'ngay_mat' ? 'sm:col-start-2' : col === 'ngay_gio_am' ? 'sm:col-start-1' : ''
+                      }
+                    >
                       <label className="block font-semibold text-stone-700 mb-1">
                         {col === 'thu_tu' && draft.vai_tro === 'vo_dau' && draft.id_chong ? 'Thứ tự vợ' : FIELD_LABELS[col]}
                         {TRO_GIUP_THEO_O[col] ? <HelpButton topic={TRO_GIUP_THEO_O[col]!} className="ml-1" /> : null}
