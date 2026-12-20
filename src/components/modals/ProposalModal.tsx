@@ -970,24 +970,28 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   Ngày giỗ ở cột trái, Năm mất cột phải thẳng dưới Năm sinh. Điện thoại 1 cột
                   giữ thứ tự Năm sinh, Năm mất, Ngày giỗ. Chỉ đổi chỗ hiện, không đổi dữ liệu. */}
               <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-flow-row-dense gap-3">
-                {editableFields.map((col) => {
-                  if (col === 'thong_tin_chong' && draft.vai_tro !== 'con_gai') return null;
-                  // Lệnh 025: người đã mất không nhập SĐT, địa chỉ cư trú.
-                  if (isContactField(col) && !showsContactInfo(draft as { trang_thai?: string })) return null;
+  {editableFields.map((col) => {
+    if (col === 'thong_tin_chong' && draft.vai_tro !== 'con_gai') return null;
 
-                  const isChanged =
-                    mode === 'edit' &&
-                    String(activeMember[col] ?? '').trim() !== String(draft[col] ?? '').trim();
+    // Người đã mất không nhập SĐT, địa chỉ cư trú.
+    if (isContactField(col) && !showsContactInfo(draft as { trang_thai?: string })) return null;
 
-                  return (
-                    <div
-                      key={col}
-                      className={
-                        col === 'ghi_chu' || col === 'dia_chi' || col === 'noi_an_tang' || col === 'link_ban_do'
-                          ? 'sm:col-span-2'
-                          : col === 'ngay_mat' ? 'sm:col-start-2' : col === 'ngay_gio_am' ? 'sm:col-start-1' : ''
-                      }
-                    >
+    // Người còn sống không hiển thị thông tin mất.
+    if (DEATH_ONLY_FIELDS.has(col) && !showsDeathInfo(draft as { trang_thai?: string })) return null;
+
+    const isChanged =
+      mode === 'edit' &&
+      String(activeMember[col] ?? '').trim() !== String(draft[col] ?? '').trim();
+
+    return (
+      <div
+        key={col}
+        className={
+          col === 'ghi_chu' || col === 'dia_chi' || col === 'noi_an_tang' || col === 'link_ban_do'
+            ? 'sm:col-span-2'
+            : col === 'ngay_mat' ? 'sm:col-start-2' : col === 'ngay_gio_am' ? 'sm:col-start-1' : ''
+        }
+      >
                       <label className="block font-semibold text-stone-700 mb-1">
                         {col === 'thu_tu' && draft.vai_tro === 'vo_dau' && draft.id_chong ? 'Thứ tự vợ' : FIELD_LABELS[col]}
                         {TRO_GIUP_THEO_O[col] ? <HelpButton topic={TRO_GIUP_THEO_O[col]!} className="ml-1" /> : null}
