@@ -1695,7 +1695,7 @@ export function useGenealogyStore() {
       changes: Record<string, FieldDelta>;
     }) => {
       if (!params.by.trim()) throw new Error('Vui lòng nhập Họ tên người gửi.');
-      if (!params.note.trim()) throw new Error('Vui lòng nhập Ghi chú (Note) giải thích lý do cập nhật.');
+      
       if (Object.keys(params.changes).length === 0) {
         throw new Error('Chưa có trường thông tin nào thay đổi so với dữ liệu hiện tại.');
       }
