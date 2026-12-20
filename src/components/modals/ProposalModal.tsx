@@ -80,7 +80,15 @@ const EDITABLE_PROFILE_FIELDS: CsvColumnKey[] = [
 
 
 type ProposalMode = 'edit' | 'add_child' | 'add_spouse';
+const DEATH_ONLY_FIELDS = new Set([
+  'ngay_mat',
+  'ngay_gio_am',
+  'noi_an_tang',
+  'link_ban_do',
+]);
 
+const showsDeathInfo = (m: { trang_thai?: string | null }) =>
+  m.trang_thai === 'da_mat';
 export const ProposalModal: React.FC<ProposalModalProps> = ({
   open,
   targetMember,
