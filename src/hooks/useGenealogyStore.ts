@@ -1695,7 +1695,6 @@ export function useGenealogyStore() {
       changes: Record<string, FieldDelta>;
     }) => {
       if (!params.by.trim()) throw new Error('Vui lòng nhập Họ tên người gửi.');
-      
       if (Object.keys(params.changes).length === 0) {
         throw new Error('Chưa có trường thông tin nào thay đổi so với dữ liệu hiện tại.');
       }
@@ -2501,15 +2500,17 @@ export function useGenealogyStore() {
     ],
   );
 
-
-  // Generate clean next ID when adding a new member
+  // Generate a unique next ID, including IDs already reserved by pending requests.
   const generateNextMemberId = useCallback(
     (doi: number, vaiTro: Member['vai_tro'], husbandId?: string) => {
+      // requestsRef is updated immediately when a request is submitted, so a second
+      // child proposed before approval will not receive the first child's ID again.
+      const pendingIds = requestsRef.current
+        .filter((request) => request.status === 'PENDING')
+        .map((request) => request.target_id);
       const existingIds = new Set([
-        ...members.map((m) => m.id),
-        ...requests
-          .filter((r) => r.status === 'PENDING')
-          .map((r) => r.target_id),
+        ...members.map((member) => member.id),
+        ...pendingIds,
       ]);
 
       if (vaiTro === 'vo_dau' && husbandId) {
@@ -2520,25 +2521,16 @@ export function useGenealogyStore() {
 
       let num = 1;
       const prefix = `D${doi}_`;
-
       for (const id of existingIds) {
         if (id.startsWith(prefix) && !id.includes('_V')) {
           const parsed = parseInt(id.slice(prefix.length), 10);
-          if (!Number.isNaN(parsed) && parsed >= num) {
-            num = parsed + 1;
-          }
+          if (!Number.isNaN(parsed) && parsed >= num) num = parsed + 1;
         }
       }
-
-      while (existingIds.has(`${prefix}${String(num).padStart(3, '0')}`)) {
-        num++;
-      }
-
+      while (existingIds.has(`${prefix}${String(num).padStart(3, '0')}`)) num++;
       return `${prefix}${String(num).padStart(3, '0')}`;
     },
-    [members, requests]
-  );
-
+    [members],
   );
 
   // ===== Bản Nâng cấp: ảnh đại diện / kho ảnh / ký ức & lời kể =====
