@@ -28,14 +28,15 @@ export const CSV_COLUMNS = [
   'link_ban_do',
   // 16/12/2026: mặc định hiển thị trong file in; bỏ tích chỉ ẩn khỏi bản in.
   'hien_thi_in',
+  'id_vo',
 ] as const;
 
 /** Lệnh 013: các cột mới, file cũ thiếu vẫn nhập được (để trống). */
-export const OPTIONAL_CSV_COLUMNS = ['id_me', 'biet_danh', 'noi_an_tang', 'link_ban_do', 'hien_thi_in'] as const;
+export const OPTIONAL_CSV_COLUMNS = ['id_vo', 'id_me', 'biet_danh', 'noi_an_tang', 'link_ban_do', 'hien_thi_in'] as const;
 
 export type CsvColumnKey = (typeof CSV_COLUMNS)[number];
 
-export type VaiTro = 'xuat_dinh' | 'vo_dau' | 'con_gai';
+export type VaiTro = 'xuat_dinh' | 'vo_dau' | 'con_gai' | 'chong_re';
 
 /** Mục 4 (12/12/2026): trạng thái xác nhận cả họ của một người. */
 export type XacNhanStatus = 'chua' | 'cho_duyet' | 'da_xac_nhan' | 'tranh_chap';
@@ -57,6 +58,8 @@ export interface Member {
   doi: number;
   id_bo: string;
   id_chong: string;
+  /** ID con gái liên kết với hồ sơ con rể. */
+  id_vo?: string;
   thu_tu: number;
   trang_thai: TrangThai;
   nam_sinh: string;
@@ -100,6 +103,7 @@ export interface NewMemberInput {
   doi: number;
   id_bo: string;
   id_chong: string;
+  id_vo?: string;
   thu_tu: number;
   trang_thai: TrangThai;
   nam_sinh: string;
@@ -262,12 +266,14 @@ export const FIELD_LABELS: Record<CsvColumnKey, string> = {
   noi_an_tang: 'Nơi an táng',
   link_ban_do: 'Link Google Maps vị trí mộ',
   hien_thi_in: 'Hiển thị trên phả đồ và file in',
+  id_vo: 'Mã vợ (con gái)',
 };
 
 export const VAI_TRO_LABELS: Record<VaiTro, string> = {
   xuat_dinh: 'Suất đinh',
   vo_dau: 'Vợ / Con dâu',
   con_gai: 'Con gái',
+  chong_re: 'Con rể',
 };
 
 export const TRANG_THAI_LABELS: Record<TrangThai, string> = {
