@@ -1526,7 +1526,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                   )}
                   {editableMode && (
                     <>
-                      {wife.id_chong && onCutMemberLink && (
+                      {(wife.id_chong || wife.id_vo) && onCutMemberLink && (
                         <button
                           type="button"
                           data-no-pan="true"
@@ -1535,7 +1535,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                             onCutMemberLink(wife);
                           }}
                           className="p-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 shrink-0 cursor-pointer"
-                          title="Ngắt liên kết chồng hiện tại"
+                          title={wife.vai_tro === 'chong_re' ? "Ngắt liên kết vợ hiện tại" : "Ngắt liên kết chồng hiện tại"}
                         >
                           <Scissors className="w-2.5 h-2.5" />
                         </button>
