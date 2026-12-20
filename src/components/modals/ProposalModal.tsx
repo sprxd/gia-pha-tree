@@ -883,7 +883,6 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 </label>
                 <textarea
                   rows={2}
-                  required
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="VD: Bổ sung ngày giỗ âm lịch theo bia mộ tại nghĩa trang dòng họ / Thêm cháu mới sinh năm 2026..."
