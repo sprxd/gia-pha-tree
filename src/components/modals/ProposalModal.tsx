@@ -391,10 +391,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
       setErrorMsg('Vui lòng nhập Họ tên người gửi đề xuất.');
       return;
     }
-    if (!note.trim()) {
-      setErrorMsg('Vui lòng nhập Ghi chú (Note) mô tả nội dung/nguồn thông tin.');
-      return;
-    }
+    
     if ((mode === 'add_child' || mode === 'add_spouse') && !String(draft.ho_ten ?? '').trim()) {
       setErrorMsg('Vui lòng nhập Họ và tên thành viên mới.');
       return;
@@ -882,7 +879,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
               </div>
               <div>
                 <label className="block font-semibold text-stone-700 mb-1">
-                  Ghi chú / Lý do cập nhật (Note bắt buộc) <span className="text-red-600">*</span>
+                  Ghi chú / Lý do cập nhật
                 </label>
                 <textarea
                   rows={2}
