@@ -565,10 +565,10 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   className="w-full min-h-[52px] text-left px-4 py-3 rounded-xl border-2 border-red-800 bg-white hover:bg-red-50 cursor-pointer touch-manipulation"
                 >
                   <span className="block text-base font-bold text-red-900">
-                    Thêm vợ / chồng (con rể)
+                    Thêm vợ
                   </span>
                   <span className="block text-sm text-stone-600">
-                    Chọn người vợ hoặc người chồng là con gái trước, rồi điền tên người phối ngẫu
+                    Chọn chồng trước, rồi điền tên vợ
                   </span>
                 </button>
                 <button
@@ -610,7 +610,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   presetChildRole === 'vo_dau' &&
                   'Thêm con dâu chưa rõ chồng — chọn bố/mẹ đời trước'}
                 {pickIntent === 'add_spouse' &&
-                  'Thêm vợ hoặc con rể — chọn người phối ngẫu'}
+                  'Thêm vợ — chọn chồng'}
               </div>
               <p className="text-sm text-stone-600 mt-1">
                 {pickIntent === 'edit'
@@ -833,7 +833,8 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                       : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
-                  {activeMember.vai_tro === 'con_gai' ? '🤵 Thêm chồng (con rể)' : '💍 Thêm vợ'}
+                  {activeMember.vai_tro === 'con_gai' ? '🤵 Thêm chồng (con rể)' : <>💍 Thêm vợ
+                  </>}
                 </button>
                 )}
               </div>

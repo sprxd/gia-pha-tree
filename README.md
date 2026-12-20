@@ -1,71 +1,8 @@
-# Gia Phả Dòng Tộc — bản chia sẻ miễn phí
-
-Ứng dụng web quản lý và tra cứu gia phả dạng cây cho một dòng họ: xem cây
-theo đời, tìm người không dấu, tra xưng hô, đề xuất sửa thông tin có phê
-duyệt, nhật ký sửa kể cả Admin, kiểm tra dữ liệu tự động, xác nhận thông
-tin theo chi (Tiến độ xác nhận: Hiển thị danh sách Tất cả/Đã/Chưa, nút XÁC NHẬN một chạm), sắp xếp thứ tự vợ lên/xuống, ẩn người khỏi phả đồ online và bản in, nhắc ngày giỗ,
-ảnh đại diện/ảnh mộ, biệt danh, nơi an táng, link bản đồ, đường kim vàng
-về cụ tổ khi chạm/rê chuột vào ô, và in phả đồ khổ lớn 120×240 cm (hai
-lựa chọn "Xuất bản in gia phả" hàng ngang và "Xuất phả đồ trực quan" theo
-cành; ô ngang đời 1–4 chữ to hơn, vạch chia từng người, xuất JPEG nét cao
-khoảng 10MB tải ngay trên điện thoại).
-
-Bản này chỉ kèm dữ liệu giả họ "Mẫu" (44 người, 9 đời) để xem thử, có
-đủ các ca thường gặp: nhiều vợ, con nuôi, con nối theo mẹ, liệt sỹ, chưa
-rõ còn sống hay đã mất, người ngoài họ lấy vào và nhánh đứt. Không giới
-hạn số đời trên cây web. Lưu ý: bản in khổ 120×240 được thiết kế cho
-khoảng 9 đời; họ nhiều đời hơn app sẽ báo không vừa khổ thay vì in chữ
-quá nhỏ.
-
-## Ảnh chụp màn hình (dữ liệu giả họ Mẫu)
-
-Cây gia phả mở hết 9 đời:
-
-![Cây gia phả họ Mẫu](docs/cay-gia-pha-mau.png)
-
-Chi tiết một người (ca nhiều vợ):
-
-![Chi tiết người họ Mẫu](docs/chi-tiet-nguoi-mau.png)
-
-Bản in gia phả hàng ngang khổ 120×240 cm (họ Mẫu ít người nên cây nằm
-giữa khổ; họ đông người cây sẽ trải rộng hơn):
-
-![Bản in gia phả họ Mẫu](docs/ban-in-gia-pha-mau.png)
-
-Hộp đăng nhập một nút ĐĂNG NHẬP:
-
-![Đăng nhập họ Mẫu](docs/dang-nhap-mau.png)
-
-Tiến độ xác nhận (bản mới: Hiển thị danh sách theo chi, XÁC NHẬN một chạm):
-
-![Tiến độ xác nhận họ Mẫu](docs/tien-do-xac-nhan-mau.png)
-
-Sắp xếp thứ tự vợ bằng nút lên/xuống, các vị trí còn lại tự đánh số lại:
-
-![Thứ tự vợ họ Mẫu](docs/thu-tu-vo-mau.png)
-
-Tích "Hiển thị trên phả đồ và file in" trong chi tiết từng người; bỏ tích
-thì ẩn cả phả đồ online và bản in, chỉ còn trong chi tiết quan hệ:
-
-![Hiển thị phả đồ họ Mẫu](docs/hien-thi-pha-do-mau.png)
-
-Danh sách ẩn trên phả đồ và file in trong mục In ấn:
-
-![Danh sách ẩn họ Mẫu](docs/danh-sach-an-mau.png)
-
-## Cần chuẩn bị
-
-- Tài khoản [Supabase](https://supabase.com) (gói Free đủ dùng cho một họ).
-- Tài khoản [Vercel](https://vercel.com) để triển khai web (gói Free).
-- [Node.js](https://nodejs.org) 18 trở lên nếu chạy thử trên máy.
-
 ## Cài đặt từng bước
 
 ### 1. Lấy mã nguồn
 
-**Họ cài lần đầu:** đăng nhập GitHub, bấm **Use this template** ở góc trên phải, đặt tên repo của họ mình để có bản riêng sạch, rồi Vercel nối với repo đó. Không dùng GitHub thì bấm Code > Download ZIP.
-
-> ⚠️ **Use this template chỉ dùng cho họ cài lần đầu.** Họ đã cài rồi **không** tạo repo mới bằng template, vì sẽ mất liên kết với dữ liệu và tùy chỉnh hiện có. Họ đã cài cập nhật theo mục "Cập nhật từ bản cũ" bên dưới: sao lưu trước, lấy code mới, giữ nguyên dữ liệu/custom/số đời đã nâng, chỉ chạy migration còn thiếu.
+Đăng nhập GitHub, bấm Fork ở góc trên phải để có bản riêng (cần bản này để Vercel tự cập nhật). Không dùng GitHub thì bấm Code > Download ZIP.
 
 ### 2. Tạo project Supabase
 
@@ -175,9 +112,9 @@ theo bản Supabase, chỉ cần thấy đủ 2 email và vai trò `admin`/`memb
 
 ## Cập nhật từ bản cũ
 
-Đã cài bản trước thì không cần cài lại và không mất dữ liệu/xác nhận. **Không bấm Use this template** (chỉ dành họ cài lần đầu), cập nhật theo instruction giữ nguyên dữ liệu:
+Đã cài bản trước thì không cần cài lại và không mất dữ liệu/xác nhận:
 1. Sao lưu dữ liệu hiện tại trước khi cập nhật.
-2. Lấy code mới vào đúng repo hiện có của họ mình (hoặc tải ZIP đè), giữ nguyên dữ liệu/custom/số đời đã nâng.
+2. Lấy code mới (Fork tự cập nhật hoặc tải ZIP đè).
 3. Trong SQL Editor chạy các migration còn thiếu theo đúng thứ tự số:
    `supabase/migrations/0001_nhap_lieu.sql` →
    `supabase/migrations/0002_xoa_anh.sql` →
@@ -226,38 +163,5 @@ Xuất ảnh in khổ 120×240 ra JPEG 9600×4800px chất lượng cao (khoản
 - Trước khi cập nhật bản mới, Admin cũng nên sao lưu một bản riêng, kiểm
   tra bản mới chạy ổn rồi mới xóa bản sao lưu cũ theo vòng giữ 3 bản.
 
-## Giấy phép
-
-PolyForm Noncommercial License 1.0.0 — xem file `LICENSE`. Miễn phí cho
-mục đích phi thương mại (dòng họ, gia đình, cộng đồng); không dùng để
-kinh doanh, bán lại hay thu phí dịch vụ trên bản này. Đây là bản chia sẻ
-miễn phí, không phải giấy phép nguồn mở chuẩn OSI.
-
-Bản quyền © 2026 NGUYỄN VĂN HÁN - GIA TỘC HỌ NGUYỄN - Ô CÁCH
-
-## Ủng hộ dự án
-
-App này miễn phí và sẽ luôn miễn phí cho mọi dòng họ. Tác giả là một người đi làm bình thường, dành nhiều tối và cuối tuần để làm ra nó, tác giả chỉ mong con cháu đời sau giữ được cội nguồn.
-
-Tác giả biết ai cũng có lúc khó khăn, chính tác giả cũng vậy. Nhưng tác giả tin cho đi rồi sẽ nhận lại, và gia phả là thứ dòng họ nào cũng nên có.
-
-Nếu app giúp dòng họ anh chị đỡ được công sức, anh chị có thể mời tác giả một ly cà phê. Khoản nào, dù nhỏ, cũng là động lực để tác giả tiếp tục sửa lỗi, thêm tính năng và hỗ trợ các dòng họ khác.
-
-<img src="docs/qr-ung-ho.jpg" alt="Mã QR ủng hộ dự án" width="240">
-
-Vietcombank – 9973987261 – NGUYEN VAN HAN
-
-Không ủng hộ cũng không sao cả. Anh chị dùng app, giới thiệu cho dòng họ khác và báo lỗi giúp tác giả, như vậy là quý lắm rồi. Tác giả xin cảm ơn anh chị.
-
-## Hướng dẫn cài đặt giúp – gói 699k
-
-Không rành công nghệ mà muốn có người hướng dẫn cài đặt giúp và hướng dẫn
-trưởng họ sử dụng? Gói hướng dẫn cài đặt giúp: 699.000đ (chỉ gồm cài đặt;
-nhập liệu phả giấy tính riêng theo số người). Đăng ký tại form [Đăng ký cài đặt Gia phả dòng họ](https://forms.gle/jDpmctYAKMNSrrJ28).
-
-Nếu thấy hữu ích, hãy bấm Star cho repo.
-
-
-## Đánh đổi mật khẩu chung
 
 App dùng 1 mật khẩu Admin và 1 mật khẩu Thành viên cho cả họ để người lớn tuổi dễ dùng. Đổi lại, không phân biệt được từng người đăng nhập; chỉ phát mật khẩu Thành viên trong họ, đổi mật khẩu khi lộ, và Admin chỉ giao cho người phụ trách gia phả.
