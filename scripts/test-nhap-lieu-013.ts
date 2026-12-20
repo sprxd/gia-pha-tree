@@ -1,5 +1,5 @@
 /**
- * Test lệnh 013 bản 2: nhập Excel (file mẫu họ Mẫu GIẢ), nối người, 27 cột,
+ * Test lệnh 013 bản 2: nhập Excel (file mẫu họ Mẫu GIẢ), nối người, 28 cột,
  * link bản đồ an toàn, SQL có đủ hàm. Không cần Supabase.
  */
 import { readFileSync } from 'node:fs';
@@ -145,11 +145,13 @@ check('link https giữ', safeMapLink('https://maps.app.goo.gl/abc'), 'https://m
 check('link javascript: bỏ', safeMapLink('javascript:alert(1)'), '');
 check('link http: bỏ', safeMapLink('http://x.y'), '');
 
-// 8. CSV 27 cột và file cũ 23 cột.
+// 8. CSV 28 cột và file cũ 23 cột.
 const csv = serializeMembersCsv(r1.added);
-check('CSV mới có 27 cột', csv.replace(/^﻿/, '').split(/\r?\n/)[0].split(',').length, 27);
+check('CSV mới có 28 cột', csv.replace(/^﻿/, '').split(/\r?\n/)[0].split(',').length, 28);
 const back = parseCSVToMembers(csv);
-check('CSV 27 cột đọc lại giữ biệt danh', back.members.find((m) => m.ho_ten === 'MẪU VĂN BÌNH')?.biet_danh, 'Cụ Đồ');
+check('CSV 28 cột đọc lại giữ biệt danh', back.members.find((m) => m.ho_ten === 'MẪU VĂN BÌNH')?.biet_danh, 'Cụ Đồ');
+const sonInLawCsv = serializeMembersCsv([{ ...r1.added[0], id: 'test-chong-re', vai_tro: 'chong_re', id_vo: 'test-con-gai' }]);
+check('CSV 28 cột giữ id_vo con rể', parseCSVToMembers(sonInLawCsv).members[0]?.id_vo, 'test-con-gai');
 const old23 = csv.replace(/^﻿/, '').split(/\r?\n/).filter(Boolean).map((l) => l.split(',').slice(0, 23).join(',')).join('\n');
 const backOld = parseCSVToMembers(old23);
 check('CSV cũ 23 cột vẫn đọc được', [backOld.members.length, backOld.members[0]?.biet_danh], [10, '']);
