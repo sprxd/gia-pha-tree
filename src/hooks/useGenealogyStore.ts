@@ -2501,27 +2501,44 @@ export function useGenealogyStore() {
     ],
   );
 
+
   // Generate clean next ID when adding a new member
   const generateNextMemberId = useCallback(
     (doi: number, vaiTro: Member['vai_tro'], husbandId?: string) => {
-      const existingIds = new Set(members.map((m) => m.id));
+      const existingIds = new Set([
+        ...members.map((m) => m.id),
+        ...requests
+          .filter((r) => r.status === 'PENDING')
+          .map((r) => r.target_id),
+      ]);
+
       if (vaiTro === 'vo_dau' && husbandId) {
         let idx = 1;
         while (existingIds.has(`${husbandId}_V${idx}`)) idx++;
         return `${husbandId}_V${idx}`;
       }
+
       let num = 1;
       const prefix = `D${doi}_`;
-      for (const m of members) {
-        if (m.id.startsWith(prefix) && !m.id.includes('_V')) {
-          const parsed = parseInt(m.id.slice(prefix.length), 10);
-          if (!Number.isNaN(parsed) && parsed >= num) num = parsed + 1;
+
+      for (const id of existingIds) {
+        if (id.startsWith(prefix) && !id.includes('_V')) {
+          const parsed = parseInt(id.slice(prefix.length), 10);
+          if (!Number.isNaN(parsed) && parsed >= num) {
+            num = parsed + 1;
+          }
         }
       }
-      while (existingIds.has(`${prefix}${String(num).padStart(3, '0')}`)) num++;
+
+      while (existingIds.has(`${prefix}${String(num).padStart(3, '0')}`)) {
+        num++;
+      }
+
       return `${prefix}${String(num).padStart(3, '0')}`;
     },
-    [members]
+    [members, requests]
+  );
+
   );
 
   // ===== Bản Nâng cấp: ảnh đại diện / kho ảnh / ký ức & lời kể =====
