@@ -69,7 +69,7 @@ export const ChangeContextFields: React.FC<Props> = ({
         </div>
         <div>
           <label htmlFor={`${uid}-confirmed`} className="block font-bold text-stone-700 mb-1">
-            Người xác nhận / nguồn <span className="text-rose-700">*</span>
+            Người xác nhận / nguồn
           </label>
           <input
             id={`${uid}-confirmed`}
@@ -79,7 +79,7 @@ export const ChangeContextFields: React.FC<Props> = ({
             aria-invalid={invalidField === 'confirmed'}
             value={confirmedBy}
             onChange={(e) => onConfirmedByChange(e.target.value)}
-            placeholder="Họ tên người xác nhận / nguồn (vd: Cụ X xác nhận, phả cũ trang…)"
+            placeholder="Họ tên người xác nhận"
             className={inputClass(invalidField === 'confirmed')}
           />
         </div>
