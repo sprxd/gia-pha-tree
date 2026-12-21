@@ -79,20 +79,20 @@ for (const f of ['api/keep-alive.ts', 'api/remind-gio.ts', 'api/doi-mat-khau.ts'
   check(`${f}: mọi import nội bộ có đuôi .js`, thieuDuoi.length === 0, thieuDuoi.map((m) => m[1]).join(','));
 }
 
-// 10. Khung chi tiết: đầu và chân cố định, chỉ phần giữa cuộn.
+// 10. Khung chi tiết: đầu cố định, toàn bộ nội dung giữa cuộn;
+// cụm xác nhận + nút thao tác nằm cuối danh sách, không ghim ở chân màn hình.
 const khung = drawer.slice(drawer.indexOf('return (\n    <div className="fixed inset-0 z-40"'));
 check('khung: cột flex, không tự cuộn cả khung', /h-dvh w-full max-w-md bg-white shadow-2xl flex flex-col overflow-hidden/.test(khung));
 check('khung: đầu không co', /data-vung="dau" className="shrink-0/.test(khung));
 check('khung: phần giữa cuộn', /data-vung="giua" className="flex-1 min-h-0 overflow-y-auto/.test(khung));
-check('khung: chân không co, giới hạn cao 45%', /data-vung="chan"[\s\S]{0,40}className="shrink-0[^"]*max-h-\[45dvh\] overflow-y-auto/.test(khung));
 const iGiua = khung.indexOf('data-vung="giua"');
-const iChan = khung.indexOf('data-vung="chan"');
 const iLichSu = khung.indexOf('<MemberHistorySection');
 const iXacNhan = khung.indexOf('id="xac-nhan-cuoi-ho-so"');
 const iNut = khung.indexOf('Đề xuất sửa');
-check('khung: lịch sử nằm phần giữa', iGiua < iLichSu && iLichSu < iChan);
-check('khung: ô xác nhận nằm ở chân', iChan < iXacNhan);
-check('khung: hàng nút nằm ở chân', iChan < iNut);
+const iCuoiNoiDung = khung.indexOf('data-vung="cuoi-noi-dung"');
+check('khung: lịch sử nằm trong phần giữa cuộn', iGiua >= 0 && iLichSu > iGiua && iCuoiNoiDung > iLichSu);
+check('khung: cụm cuối danh sách nằm trong phần giữa', iGiua >= 0 && iXacNhan > iCuoiNoiDung && iNut > iCuoiNoiDung);
+check('khung: không còn chân ghim cố định', !khung.includes('data-vung="chan"') && !/data-vung="cuoi-noi-dung"[\s\S]{0,180}max-h-\[45dvh\]/.test(khung));
 check('khung: đang gõ tên thì ẩn hàng nút', /\{!askName && \(\s*<div className="flex flex-wrap gap-1\.5">/.test(khung));
 check('khung: chừa vùng an toàn đáy iPhone', khung.includes('env(safe-area-inset-bottom)'));
 
