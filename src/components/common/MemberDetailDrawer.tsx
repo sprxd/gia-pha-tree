@@ -383,7 +383,7 @@ export function MemberDetailDrawer({
               </ul>
             </div>
           )}
-
+          {role === 'admin' && (
           <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
             <div className="flex flex-wrap items-center gap-2 font-bold text-stone-900">
               Xác nhận cả họ
@@ -416,6 +416,7 @@ export function MemberDetailDrawer({
                 {branchLinkCopied ? 'Đã copy link chi!' : 'Copy link xác nhận chi này'}
               </button>
             </div>
+            )}
             {canRemindGio(member) && onToggleGioSelected && (
               <label className="mt-3 flex items-start gap-2 rounded-lg bg-white border border-amber-200 px-3 py-2 cursor-pointer">
                 <input
