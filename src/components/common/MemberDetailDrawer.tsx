@@ -383,8 +383,9 @@ export function MemberDetailDrawer({
               </ul>
             </div>
           )}
-          {role === 'admin' && (
+         
           <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+             {role === 'admin' && (
             <div className="flex flex-wrap items-center gap-2 font-bold text-stone-900">
               Xác nhận cả họ
               <span className={`px-2 py-0.5 rounded-full border text-sm font-bold ${confirmationStatusBadgeClass(member.xac_nhan)}`}>
