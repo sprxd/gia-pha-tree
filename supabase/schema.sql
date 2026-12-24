@@ -25,7 +25,8 @@ create table if not exists public.members (
   doi integer not null default 1,
   id_bo text not null default '',
   id_chong text not null default '',
-  thu_tu integer not null default 1,
+  id_vo text not null default '',
+  thu_tu not null default 1,
   trang_thai text not null default 'con_song',
   nam_sinh text not null default '',
   ngay_mat text not null default '',
@@ -61,6 +62,7 @@ create table if not exists public.members (
 -- không ghi đè id_me Admin đã gán): bố đúng 1 vợ -> mẹ là vợ đó; con nối theo
 -- mẹ con_gai (id_bo trỏ về mẹ) -> id_me = mẹ; bố nhiều vợ để trống cho Admin chọn.
 alter table public.members add column if not exists id_me text not null default '';
+alter table public.members add column if not exists id_vo text not null default '';
 alter table public.members add column if not exists hien_thi_in boolean not null default true;
 -- Project cũ: bổ sung 5 cột ngữ cảnh nhật ký sửa (last_change_note = người xác nhận):
 alter table public.members add column if not exists last_changed_by text not null default '';
@@ -261,6 +263,11 @@ begin
     insert into public.member_changes (member_id, field, old_value, new_value, changed_by, source, request_id, confirmed_by, batch_id)
     values (new.id, 'id_chong', old.id_chong, new.id_chong, ctx_changed_by, ctx_source, ctx_request_id, ctx_confirmed_by, ctx_batch_id);
   end if;
+  if old.id_vo is distinct from new.id_vo then
+    insert into public.member_changes
+    (member_id, field, old_value, new_value, changed_by, source, request_id, confirmed_by, batch_id)
+    values (new.id, 'id_vo', old.id_vo, new.id_vo, ctx_changed_by, ctx_source, ctx_request_id, ctx_confirmed_by, ctx_batch_id);
+  end if;
   if old.thu_tu is distinct from new.thu_tu then
     insert into public.member_changes (member_id, field, old_value, new_value, changed_by, source, request_id, confirmed_by, batch_id)
     values (new.id, 'thu_tu', old.thu_tu::text, new.thu_tu::text, ctx_changed_by, ctx_source, ctx_request_id, ctx_confirmed_by, ctx_batch_id);
@@ -397,6 +404,7 @@ declare
   v_vai_tro text;
   v_id_bo text;
   v_id_chong text;
+  v_id_vo text;
   v_id_me text;
   v_note text;
   v_rule text;
@@ -435,6 +443,7 @@ begin
     v_vai_tro := coalesce(r ->> 'vai_tro', 'xuat_dinh');
     v_id_bo := coalesce(r ->> 'id_bo', '');
     v_id_chong := coalesce(r ->> 'id_chong', '');
+    v_id_vo := coalesce(r ->> 'id_vo', '');
     v_id_me := coalesce(r ->> 'id_me', '');
     v_note := coalesce(r ->> 'last_change_note', '');
     v_rule := null;
@@ -467,6 +476,26 @@ begin
           v_rule := 'R2'; v_msg := 'Chồng "' || v_id_chong || '" không phải xuat_dinh.';
         elsif ref_doi <> v_doi then
           v_rule := 'R3'; v_msg := 'Đời vợ (' || v_doi || ') lệch đời chồng (' || ref_doi || ').';
+        end if;
+      end if;
+    elsif v_rule is null and v_vai_tro = 'chong_re' then
+      if v_id_vo = '' then
+        v_rule := 'R2'; v_msg := 'Con rể chưa gắn id_vo.';
+      else
+        select e.value ->> 'vai_tro', nullif(e.value ->> 'doi', '')::integer
+          into ref_vai_tro, ref_doi
+          from jsonb_array_elements(rows) as e(value)
+          where e.value ->> 'id' = v_id_vo limit 1;
+        if not found then
+          select vai_tro, doi into ref_vai_tro, ref_doi
+            from public.members where id = v_id_vo;
+        end if;
+        if ref_vai_tro is null then
+          v_rule := 'R2'; v_msg := 'id_vo "' || v_id_vo || '" không tồn tại.';
+        elsif ref_vai_tro <> 'con_gai' then
+          v_rule := 'R2'; v_msg := 'Người được liên kết id_vo phải có vai trò con_gai.';
+        elsif ref_doi <> v_doi then
+          v_rule := 'R3'; v_msg := 'Đời con rể (' || v_doi || ') lệch đời vợ (' || ref_doi || ').';
         end if;
       end if;
     elsif v_rule is null and v_doi > 1 then
@@ -557,7 +586,7 @@ begin
     if r_expected_version is null then
       -- Người mới: trùng id thì ON CONFLICT bỏ qua, không ghi đè.
       insert into public.members (
-        id, ho_ten, vai_tro, gioi_tinh, doi, id_bo, id_chong, thu_tu,
+        id, ho_ten, vai_tro, gioi_tinh, doi, id_bo, id_chong, id_vo, thu_tu,
         trang_thai, nam_sinh, ngay_mat, ngay_gio_am, thong_tin_chong,
         nghe_nghiep, noi_cong_tac, hoc_vi, hoc_ham, giai_thuong,
         so_dien_thoai, dia_chi, ghi_chu, chua_xac_minh, id_me, hien_thi_in,
@@ -572,6 +601,7 @@ begin
         coalesce(nullif(r ->> 'doi', '')::integer, 1),
         coalesce(r ->> 'id_bo', ''),
         coalesce(r ->> 'id_chong', ''),
+        coalesce(r ->> 'id_vo', ''),
         coalesce(nullif(r ->> 'thu_tu', '')::integer, 1),
         coalesce(r ->> 'trang_thai', 'con_song'),
         coalesce(r ->> 'nam_sinh', ''),
@@ -616,6 +646,7 @@ begin
         doi = coalesce(nullif(r ->> 'doi', '')::integer, 1),
         id_bo = coalesce(r ->> 'id_bo', ''),
         id_chong = coalesce(r ->> 'id_chong', ''),
+        id_vo = coalesce(r ->> 'id_vo', ''),
         thu_tu = coalesce(nullif(r ->> 'thu_tu', '')::integer, 1),
         trang_thai = coalesce(r ->> 'trang_thai', 'con_song'),
         nam_sinh = coalesce(r ->> 'nam_sinh', ''),
@@ -897,6 +928,11 @@ begin
     insert into public.member_changes (member_id, field, old_value, new_value, changed_by, source, request_id, confirmed_by, batch_id)
     values (new.id, 'id_chong', old.id_chong, new.id_chong, ctx_changed_by, ctx_source, ctx_request_id, ctx_confirmed_by, ctx_batch_id);
   end if;
+  if old.id_vo is distinct from new.id_vo then
+    insert into public.member_changes
+    (member_id, field, old_value, new_value, changed_by, source, request_id, confirmed_by, batch_id)
+    values (new.id, 'id_vo', old.id_vo, new.id_vo, ctx_changed_by, ctx_source, ctx_request_id, ctx_confirmed_by, ctx_batch_id);
+  end if;
   if old.thu_tu is distinct from new.thu_tu then
     insert into public.member_changes (member_id, field, old_value, new_value, changed_by, source, request_id, confirmed_by, batch_id)
     values (new.id, 'thu_tu', old.thu_tu::text, new.thu_tu::text, ctx_changed_by, ctx_source, ctx_request_id, ctx_confirmed_by, ctx_batch_id);
@@ -1025,6 +1061,7 @@ declare
   v_vai_tro text;
   v_id_bo text;
   v_id_chong text;
+  v_id_vo text;
   v_id_me text;
   v_note text;
   v_rule text;
@@ -1063,6 +1100,7 @@ begin
     v_vai_tro := coalesce(r ->> 'vai_tro', 'xuat_dinh');
     v_id_bo := coalesce(r ->> 'id_bo', '');
     v_id_chong := coalesce(r ->> 'id_chong', '');
+    v_id_vo := coalesce(r ->> 'id_vo', '');
     v_id_me := coalesce(r ->> 'id_me', '');
     v_note := coalesce(r ->> 'last_change_note', '');
     v_rule := null;
@@ -1095,6 +1133,26 @@ begin
           v_rule := 'R2'; v_msg := 'Chồng "' || v_id_chong || '" không phải xuat_dinh.';
         elsif ref_doi <> v_doi then
           v_rule := 'R3'; v_msg := 'Đời vợ (' || v_doi || ') lệch đời chồng (' || ref_doi || ').';
+        end if;
+      end if;
+    elsif v_rule is null and v_vai_tro = 'chong_re' then
+      if v_id_vo = '' then
+        v_rule := 'R2'; v_msg := 'Con rể chưa gắn id_vo.';
+      else
+        select e.value ->> 'vai_tro', nullif(e.value ->> 'doi', '')::integer
+          into ref_vai_tro, ref_doi
+          from jsonb_array_elements(rows) as e(value)
+          where e.value ->> 'id' = v_id_vo limit 1;
+        if not found then
+          select vai_tro, doi into ref_vai_tro, ref_doi
+            from public.members where id = v_id_vo;
+        end if;
+        if ref_vai_tro is null then
+          v_rule := 'R2'; v_msg := 'id_vo "' || v_id_vo || '" không tồn tại.';
+        elsif ref_vai_tro <> 'con_gai' then
+          v_rule := 'R2'; v_msg := 'Người được liên kết id_vo phải có vai trò con_gai.';
+        elsif ref_doi <> v_doi then
+          v_rule := 'R3'; v_msg := 'Đời con rể (' || v_doi || ') lệch đời vợ (' || ref_doi || ').';
         end if;
       end if;
     elsif v_rule is null and v_doi > 1 then
@@ -1185,7 +1243,7 @@ begin
     if r_expected_version is null then
       -- Người mới: trùng id thì ON CONFLICT bỏ qua, không ghi đè.
       insert into public.members (
-        id, ho_ten, vai_tro, gioi_tinh, doi, id_bo, id_chong, thu_tu,
+        id, ho_ten, vai_tro, gioi_tinh, doi, id_bo, id_chong, id_vo, thu_tu,
         trang_thai, nam_sinh, ngay_mat, ngay_gio_am, thong_tin_chong,
         nghe_nghiep, noi_cong_tac, hoc_vi, hoc_ham, giai_thuong,
         so_dien_thoai, dia_chi, ghi_chu, chua_xac_minh, id_me, hien_thi_in,
@@ -1201,6 +1259,7 @@ begin
         coalesce(nullif(r ->> 'doi', '')::integer, 1),
         coalesce(r ->> 'id_bo', ''),
         coalesce(r ->> 'id_chong', ''),
+        coalesce(r ->> 'id_vo', ''),
         coalesce(nullif(r ->> 'thu_tu', '')::integer, 1),
         coalesce(r ->> 'trang_thai', 'con_song'),
         coalesce(r ->> 'nam_sinh', ''),
@@ -1249,6 +1308,7 @@ begin
         doi = coalesce(nullif(r ->> 'doi', '')::integer, 1),
         id_bo = coalesce(r ->> 'id_bo', ''),
         id_chong = coalesce(r ->> 'id_chong', ''),
+        id_vo = coalesce(r ->> 'id_vo', ''),
         thu_tu = coalesce(nullif(r ->> 'thu_tu', '')::integer, 1),
         trang_thai = coalesce(r ->> 'trang_thai', 'con_song'),
         nam_sinh = coalesce(r ->> 'nam_sinh', ''),
@@ -1844,6 +1904,11 @@ begin
     insert into public.member_changes (member_id, field, old_value, new_value, changed_by, source, request_id, confirmed_by, batch_id)
     values (new.id, 'id_chong', old.id_chong, new.id_chong, ctx_changed_by, ctx_source, ctx_request_id, ctx_confirmed_by, ctx_batch_id);
   end if;
+  if old.id_vo is distinct from new.id_vo then
+    insert into public.member_changes
+    (member_id, field, old_value, new_value, changed_by, source, request_id, confirmed_by, batch_id)
+    values (new.id, 'id_vo', old.id_vo, new.id_vo, ctx_changed_by, ctx_source, ctx_request_id, ctx_confirmed_by, ctx_batch_id);
+  end if;
   if old.thu_tu is distinct from new.thu_tu then
     insert into public.member_changes (member_id, field, old_value, new_value, changed_by, source, request_id, confirmed_by, batch_id)
     values (new.id, 'thu_tu', old.thu_tu::text, new.thu_tu::text, ctx_changed_by, ctx_source, ctx_request_id, ctx_confirmed_by, ctx_batch_id);
@@ -1986,6 +2051,7 @@ declare
   v_vai_tro text;
   v_id_bo text;
   v_id_chong text;
+  v_id_vo text;
   v_id_me text;
   v_note text;
   v_rule text;
@@ -2024,6 +2090,7 @@ begin
     v_vai_tro := coalesce(r ->> 'vai_tro', 'xuat_dinh');
     v_id_bo := coalesce(r ->> 'id_bo', '');
     v_id_chong := coalesce(r ->> 'id_chong', '');
+    v_id_vo := coalesce(r ->> 'id_vo', '');
     v_id_me := coalesce(r ->> 'id_me', '');
     v_note := coalesce(r ->> 'last_change_note', '');
     v_rule := null;
@@ -2056,6 +2123,26 @@ begin
           v_rule := 'R2'; v_msg := 'Chồng "' || v_id_chong || '" không phải xuat_dinh.';
         elsif ref_doi <> v_doi then
           v_rule := 'R3'; v_msg := 'Đời vợ (' || v_doi || ') lệch đời chồng (' || ref_doi || ').';
+        end if;
+      end if;
+    elsif v_rule is null and v_vai_tro = 'chong_re' then
+      if v_id_vo = '' then
+        v_rule := 'R2'; v_msg := 'Con rể chưa gắn id_vo.';
+      else
+        select e.value ->> 'vai_tro', nullif(e.value ->> 'doi', '')::integer
+          into ref_vai_tro, ref_doi
+          from jsonb_array_elements(rows) as e(value)
+          where e.value ->> 'id' = v_id_vo limit 1;
+        if not found then
+          select vai_tro, doi into ref_vai_tro, ref_doi
+            from public.members where id = v_id_vo;
+        end if;
+        if ref_vai_tro is null then
+          v_rule := 'R2'; v_msg := 'id_vo "' || v_id_vo || '" không tồn tại.';
+        elsif ref_vai_tro <> 'con_gai' then
+          v_rule := 'R2'; v_msg := 'Người được liên kết id_vo phải có vai trò con_gai.';
+        elsif ref_doi <> v_doi then
+          v_rule := 'R3'; v_msg := 'Đời con rể (' || v_doi || ') lệch đời vợ (' || ref_doi || ').';
         end if;
       end if;
     elsif v_rule is null and v_doi > 1 then
@@ -2146,7 +2233,7 @@ begin
     if r_expected_version is null then
       -- Người mới: trùng id thì ON CONFLICT bỏ qua, không ghi đè.
       insert into public.members (
-        id, ho_ten, vai_tro, gioi_tinh, doi, id_bo, id_chong, thu_tu,
+        id, ho_ten, vai_tro, gioi_tinh, doi, id_bo, id_chong, id_vo, thu_tu,
         trang_thai, nam_sinh, ngay_mat, ngay_gio_am, thong_tin_chong,
         nghe_nghiep, noi_cong_tac, hoc_vi, hoc_ham, giai_thuong,
         so_dien_thoai, dia_chi, ghi_chu, chua_xac_minh, id_me, hien_thi_in,
@@ -2163,6 +2250,7 @@ begin
         coalesce(nullif(r ->> 'doi', '')::integer, 1),
         coalesce(r ->> 'id_bo', ''),
         coalesce(r ->> 'id_chong', ''),
+        coalesce(r ->> 'id_vo', ''),
         coalesce(nullif(r ->> 'thu_tu', '')::integer, 1),
         coalesce(r ->> 'trang_thai', 'con_song'),
         coalesce(r ->> 'nam_sinh', ''),
@@ -2215,6 +2303,7 @@ begin
         doi = coalesce(nullif(r ->> 'doi', '')::integer, 1),
         id_bo = coalesce(r ->> 'id_bo', ''),
         id_chong = coalesce(r ->> 'id_chong', ''),
+        id_vo = coalesce(r ->> 'id_vo', ''),
         thu_tu = coalesce(nullif(r ->> 'thu_tu', '')::integer, 1),
         trang_thai = coalesce(r ->> 'trang_thai', 'con_song'),
         nam_sinh = coalesce(r ->> 'nam_sinh', ''),

@@ -767,6 +767,7 @@ export function validateNewMember(
     doi: number;
     id_bo: string;
     id_chong: string;
+    id_vo?: string;
     thu_tu: number | null;
   },
 ): { ok: boolean; error?: string } {
@@ -799,6 +800,13 @@ export function validateNewMember(
         error: `Đời của vợ phải bằng Đời của chồng (${husband.ho_ten}, Đời ${husband.doi}).`,
       };
     }
+  } else if (data.vai_tro === 'chong_re') {
+    const wifeId = String(data.id_vo || '').trim();
+    if (!wifeId) return { ok: false, error: 'Con rể bắt buộc phải liên kết với người vợ là con gái.' };
+    const wife = byId.get(wifeId);
+    if (!wife) return { ok: false, error: 'Không tìm thấy người vợ được liên kết.' };
+    if (wife.vai_tro !== 'con_gai') return { ok: false, error: 'id_vo phải trỏ đến người có vai trò Con gái.' };
+    if (wife.doi !== data.doi) return { ok: false, error: 'Con rể phải cùng đời với vợ.' };
   } else {
     if (!data.id_bo.trim()) {
       return { ok: false, error: 'Suất đinh / Con gái bắt buộc phải nối bố/mẹ.' };
@@ -825,6 +833,9 @@ export function validateNewMember(
   }
   if (data.vai_tro === 'con_gai' && data.gioi_tinh !== 'Nu') {
     return { ok: false, error: 'Con gái bắt buộc là Nữ.' };
+  }
+  if (data.vai_tro === 'chong_re' && data.gioi_tinh !== 'Nam') {
+    return { ok: false, error: 'Con rể bắt buộc là Nam.' };
   }
   return { ok: true };
 }
@@ -972,6 +983,10 @@ export function getFamilyRelations(members: Member[], memberId: string): FamilyR
     spouse = members.find((m) => m.vai_tro === 'vo_dau' && m.id_chong === member.id) ?? null;
   } else if (member.vai_tro === 'vo_dau' && member.id_chong) {
     spouse = byId.get(member.id_chong) ?? null;
+  } else if (member.vai_tro === 'con_gai') {
+    spouse = members.find((m) => m.vai_tro === 'chong_re' && m.id_vo === member.id) ?? null;
+  } else if (member.vai_tro === 'chong_re' && member.id_vo) {
+    spouse = byId.get(member.id_vo) ?? null;
   }
   // Con của một người: suất đinh/con_gai theo bố/mẹ (cây vẫn nhóm theo bố);
   // vợ/con dâu theo id_me (các con đã gán mẹ là người này).

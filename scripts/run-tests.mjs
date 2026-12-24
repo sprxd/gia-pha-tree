@@ -13,6 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mjsTests = [
   'scripts/test-change-log.mjs',
   'scripts/test-data-rules.mjs',
+  'scripts/test-chong-re.mjs',
   'scripts/test-thu-tu-hook.mjs',
 ];
 const tsTests = [

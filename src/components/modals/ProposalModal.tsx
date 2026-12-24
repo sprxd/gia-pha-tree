@@ -80,7 +80,15 @@ const EDITABLE_PROFILE_FIELDS: CsvColumnKey[] = [
 
 
 type ProposalMode = 'edit' | 'add_child' | 'add_spouse';
+const DEATH_ONLY_FIELDS = new Set([
+  'ngay_mat',
+  'ngay_gio_am',
+  'noi_an_tang',
+  'link_ban_do',
+]);
 
+const showsDeathInfo = (m: { trang_thai?: string | null }) =>
+  m.trang_thai === 'da_mat';
 export const ProposalModal: React.FC<ProposalModalProps> = ({
   open,
   targetMember,
@@ -153,6 +161,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
         doi: newDoi,
         id_bo: member.id,
         id_chong: '',
+        id_vo: '',
         thu_tu: nextOrder,
         trang_thai: 'con_song',
         nam_sinh: '',
@@ -175,6 +184,41 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
       };
     }
     if (forMode === 'add_spouse') {
+      if (member.vai_tro === 'con_gai') {
+        const existingHusbands = allMembers.filter(
+          (m) => m.vai_tro === 'chong_re' && m.id_vo === member.id
+        );
+        const nextOrder = existingHusbands.length
+          ? Math.max(...existingHusbands.map((h) => h.thu_tu)) + 1 : 1;
+        return {
+          id: generateNextMemberId(member.doi, 'chong_re', member.id),
+          ho_ten: '',
+          vai_tro: 'chong_re',
+          gioi_tinh: 'Nam',
+          doi: member.doi,
+          id_bo: '',
+          id_chong: '',
+          id_vo: member.id,
+          thu_tu: nextOrder,
+          trang_thai: 'con_song',
+          nam_sinh: '',
+          ngay_mat: '',
+          ngay_gio_am: '',
+          thong_tin_chong: '',
+          nghe_nghiep: '',
+          noi_cong_tac: '',
+          hoc_vi: '',
+          hoc_ham: '',
+          giai_thuong: '',
+          so_dien_thoai: '',
+          dia_chi: '',
+          ghi_chu: `Chồng của ${member.ho_ten}`,
+          biet_danh: '',
+          noi_an_tang: '',
+          link_ban_do: '',
+          hien_thi_in: '1',
+        };
+      }
       const existingWives = allMembers.filter(
         (m) => m.vai_tro === 'vo_dau' && m.id_chong === member.id
       );
@@ -188,6 +232,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
         doi: member.doi,
         id_bo: '',
         id_chong: member.id,
+        id_vo: '',
         thu_tu: nextWifeOrder,
         trang_thai: 'con_song',
         nam_sinh: '',
@@ -323,7 +368,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
   const pickResults = useMemo(() => {
     const pool = allMembers.filter((m) => {
       if (pickIntent === 'add_child') return m.vai_tro !== 'vo_dau';
-      if (pickIntent === 'add_spouse') return m.vai_tro === 'xuat_dinh';
+      if (pickIntent === 'add_spouse') return m.vai_tro === 'xuat_dinh' || m.vai_tro === 'con_gai';
       return true;
     });
     // Cùng xếp hạng với tìm kiếm chính: nguyên cụm/đúng dấu trước.
@@ -383,10 +428,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
       setErrorMsg('Vui lòng nhập Họ tên người gửi đề xuất.');
       return;
     }
-    if (!note.trim()) {
-      setErrorMsg('Vui lòng nhập Ghi chú (Note) mô tả nội dung/nguồn thông tin.');
-      return;
-    }
+    
     if ((mode === 'add_child' || mode === 'add_spouse') && !String(draft.ho_ten ?? '').trim()) {
       setErrorMsg('Vui lòng nhập Họ và tên thành viên mới.');
       return;
@@ -532,7 +574,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   <UserPlus className="w-5 h-5" /> Thêm mới người
                 </div>
                 <p className="text-sm text-stone-600">
-                  Người chưa có trong gia phả thì chọn một trong ba cách dưới đây. Đề xuất gửi
+                  Người chưa có trong gia phả thì chọn một trong các cách dưới đây. Đề xuất gửi
                   Admin duyệt rồi mới lên cây.
                 </p>
                 <button
@@ -565,6 +607,22 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   </span>
                   <span className="block text-sm text-stone-600">
                     Chọn chồng trước, rồi điền tên vợ
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPickIntent('add_spouse');
+                    setPresetChildRole(null);
+                    setSearchQuery('');
+                  }}
+                  className="w-full min-h-[52px] text-left px-4 py-3 rounded-xl border-2 border-amber-500 bg-amber-50 hover:bg-amber-100 cursor-pointer touch-manipulation"
+                >
+                  <span className="block text-base font-bold text-amber-900">
+                    Thêm chồng cho con gái
+                  </span>
+                  <span className="block text-sm text-stone-600">
+                    Chọn người con gái trước, rồi điền tên con rể
                   </span>
                 </button>
                 <button
@@ -606,7 +664,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   presetChildRole === 'vo_dau' &&
                   'Thêm con dâu chưa rõ chồng — chọn bố/mẹ đời trước'}
                 {pickIntent === 'add_spouse' &&
-                  'Thêm vợ — chọn chồng'}
+                  (pickedMember?.vai_tro === 'con_gai' ? 'Thêm chồng — chọn vợ' : 'Thêm vợ — chọn chồng')}
               </div>
               <p className="text-sm text-stone-600 mt-1">
                 {pickIntent === 'edit'
@@ -638,7 +696,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
                   pickIntent === 'add_spouse'
-                    ? 'Tìm chồng: gõ tên, vd: van binh'
+                    ? 'Tìm người vợ hoặc chồng cần liên kết'
                     : pickIntent === 'add_child'
                       ? 'Tìm bố/mẹ: gõ tên, vd: van thu'
                       : 'Tìm họ tên hoặc biệt danh, vd: van an'
@@ -694,7 +752,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   <UserPlus className="w-5 h-5" /> Thêm mới người
                 </div>
                 <p className="text-sm text-stone-600">
-                  Người chưa có trong gia phả thì chọn một trong ba cách dưới đây. Đề xuất gửi
+                  Người chưa có trong gia phả thì chọn một trong các cách dưới đây. Đề xuất gửi
                   Admin duyệt rồi mới lên cây.
                 </p>
                 <button
@@ -727,6 +785,22 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   </span>
                   <span className="block text-sm text-stone-600">
                     Chọn chồng trước, rồi điền tên vợ
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPickIntent('add_spouse');
+                    setPresetChildRole(null);
+                    setSearchQuery('');
+                  }}
+                  className="w-full min-h-[52px] text-left px-4 py-3 rounded-xl border-2 border-amber-500 bg-amber-50 hover:bg-amber-100 cursor-pointer touch-manipulation"
+                >
+                  <span className="block text-base font-bold text-amber-900">
+                    Thêm chồng cho con gái
+                  </span>
+                  <span className="block text-sm text-stone-600">
+                    Chọn người con gái trước, rồi điền tên con rể
                   </span>
                 </button>
                 <button
@@ -769,7 +843,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   ? 'Đang sửa hồ sơ của'
                   : mode === 'add_child'
                     ? 'Thêm con cho'
-                    : 'Thêm vợ cho'}
+                    : (activeMember.vai_tro === 'con_gai' ? 'Thêm chồng cho' : 'Thêm vợ cho')}
               </div>
               <div className="text-lg font-extrabold leading-tight">{activeMember.ho_ten}</div>
               <div className="text-xs text-red-100">
@@ -819,7 +893,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 >
                   👶 Thêm Con mới (Đời {activeMember.doi + 1})
                 </button>
-                {activeMember.vai_tro === 'xuat_dinh' && (
+                {(activeMember.vai_tro === 'xuat_dinh' || activeMember.vai_tro === 'con_gai') && (
                 <button
                   type="button"
                   onClick={() => switchMode('add_spouse')}
@@ -829,7 +903,9 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                       : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
-                  💍 Thêm vợ
+                  {activeMember.vai_tro === 'con_gai' ? (<>💍 Thêm chồng</>) : (<>
+                    💍 Thêm vợ
+                  </>)}
                 </button>
                 )}
               </div>
@@ -874,11 +950,11 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
               </div>
               <div>
                 <label className="block font-semibold text-stone-700 mb-1">
-                  Ghi chú / Lý do cập nhật (Note bắt buộc) <span className="text-red-600">*</span>
+                  Ghi chú / Lý do cập nhật 
                 </label>
                 <textarea
                   rows={2}
-                  required
+                  
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="VD: Bổ sung ngày giỗ âm lịch theo bia mộ tại nghĩa trang dòng họ / Thêm cháu mới sinh năm 2026..."
@@ -962,24 +1038,28 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   Ngày giỗ ở cột trái, Năm mất cột phải thẳng dưới Năm sinh. Điện thoại 1 cột
                   giữ thứ tự Năm sinh, Năm mất, Ngày giỗ. Chỉ đổi chỗ hiện, không đổi dữ liệu. */}
               <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-flow-row-dense gap-3">
-                {editableFields.map((col) => {
-                  if (col === 'thong_tin_chong' && draft.vai_tro !== 'con_gai') return null;
-                  // Lệnh 025: người đã mất không nhập SĐT, địa chỉ cư trú.
-                  if (isContactField(col) && !showsContactInfo(draft as { trang_thai?: string })) return null;
+  {editableFields.map((col) => {
+    if (col === 'thong_tin_chong' && draft.vai_tro !== 'con_gai') return null;
 
-                  const isChanged =
-                    mode === 'edit' &&
-                    String(activeMember[col] ?? '').trim() !== String(draft[col] ?? '').trim();
+    // Người đã mất không nhập SĐT, địa chỉ cư trú.
+    if (isContactField(col) && !showsContactInfo(draft as { trang_thai?: string })) return null;
 
-                  return (
-                    <div
-                      key={col}
-                      className={
-                        col === 'ghi_chu' || col === 'dia_chi' || col === 'noi_an_tang' || col === 'link_ban_do'
-                          ? 'sm:col-span-2'
-                          : col === 'ngay_mat' ? 'sm:col-start-2' : col === 'ngay_gio_am' ? 'sm:col-start-1' : ''
-                      }
-                    >
+    // Người còn sống không hiển thị thông tin mất.
+    if (DEATH_ONLY_FIELDS.has(col) && !showsDeathInfo(draft as { trang_thai?: string })) return null;
+
+    const isChanged =
+      mode === 'edit' &&
+      String(activeMember[col] ?? '').trim() !== String(draft[col] ?? '').trim();
+
+    return (
+      <div
+        key={col}
+        className={
+          col === 'ghi_chu' || col === 'dia_chi' || col === 'noi_an_tang' || col === 'link_ban_do'
+            ? 'sm:col-span-2'
+            : col === 'ngay_mat' ? 'sm:col-start-2' : col === 'ngay_gio_am' ? 'sm:col-start-1' : ''
+        }
+      >
                       <label className="block font-semibold text-stone-700 mb-1">
                         {col === 'thu_tu' && draft.vai_tro === 'vo_dau' && draft.id_chong ? 'Thứ tự vợ' : FIELD_LABELS[col]}
                         {TRO_GIUP_THEO_O[col] ? <HelpButton topic={TRO_GIUP_THEO_O[col]!} className="ml-1" /> : null}

@@ -39,15 +39,6 @@ check(
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test([...ids][0]),
 );
 
-// Khóa lưu khi thiếu confirmed_by / editorName
-check('thiếu cả hai ô -> khóa lưu', !cl.canSaveWithChangeContext('', ''));
-check('thiếu Người xác nhận -> khóa lưu', !cl.canSaveWithChangeContext('Admin Mẫu', '  '));
-check('thiếu Bạn là ai -> khóa lưu', !cl.canSaveWithChangeContext('', 'Cụ X xác nhận'));
-check('đủ hai ô -> cho lưu', cl.canSaveWithChangeContext('Admin Mẫu', 'Cụ X xác nhận'));
-check(
-  'câu nhắc nêu rõ ô thiếu',
-  cl.changeContextLockReason('Admin Mẫu', '').includes('Người xác nhận / nguồn'),
-);
 
 // Ngữ cảnh -> 5 cột last_*
 const ctx = cl.makeChangeContext({

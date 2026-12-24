@@ -29,8 +29,8 @@ export function UpdateGuide({ defaultOpen = false }: { defaultOpen?: boolean }) 
           </p>
           <p>
             <strong>3. Thêm người mới:</strong> chọn đúng cách — Thêm con (chọn bố/mẹ đời trước),
-            Thêm vợ (chọn chồng), hoặc Con dâu chưa rõ chồng (chọn bố/mẹ đời trước, xếp
-            cuối).
+            Thêm vợ (chọn chồng), Thêm chồng cho con gái (chọn người vợ), hoặc Con dâu chưa rõ
+            chồng (chọn bố/mẹ đời trước, xếp cuối).
           </p>
           <p>
             <strong>4. Ngày giỗ:</strong> điền ngày giỗ thì trạng thái tự chuyển{' '}

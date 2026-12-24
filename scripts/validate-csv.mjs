@@ -49,12 +49,15 @@ const warnings = [];
 
 // Lệnh 013: chấp nhận 23 cột (mẫu cũ) hoặc 26 cột (thêm biet_danh, noi_an_tang, link_ban_do).
 const EXTRA_013 = ['biet_danh', 'noi_an_tang', 'link_ban_do'];
+const EXTRA_SON_RE = [...EXTRA_013, 'hien_thi_in', 'id_vo'];
 const headerOk =
   headers.length >= EXPECTED_HEADERS.length &&
   EXPECTED_HEADERS.every((h, i) => headers[i] === h) &&
   (headers.length === EXPECTED_HEADERS.length ||
     (headers.length === EXPECTED_HEADERS.length + EXTRA_013.length &&
-      EXTRA_013.every((h, i) => headers[EXPECTED_HEADERS.length + i] === h)));
+      EXTRA_013.every((h, i) => headers[EXPECTED_HEADERS.length + i] === h)) ||
+    (headers.length === EXPECTED_HEADERS.length + EXTRA_SON_RE.length &&
+      EXTRA_SON_RE.every((h, i) => headers[EXPECTED_HEADERS.length + i] === h)));
 if (!headerOk) {
   errors.push(`Header CSV không khớp 23 cột chuẩn (hoặc 26 cột có biet_danh, noi_an_tang, link_ban_do).`);
 }
@@ -62,6 +65,8 @@ if (!headerOk) {
 const members = rows.slice(1).map((r, idx) => {
   const obj = { _line: idx + 2 };
   EXPECTED_HEADERS.forEach((h, i) => obj[h] = (r[i] ?? '').trim());
+  const idVoIndex = headers.indexOf('id_vo');
+  obj.id_vo = idVoIndex >= 0 ? (r[idVoIndex] ?? '').trim() : '';
   return obj;
 });
 
@@ -72,11 +77,14 @@ for (const m of members) {
   else byId.set(m.id, m);
 
   if (!m.ho_ten) errors.push(`Dòng ${m._line} (${m.id}): Thiếu ho_ten.`);
-  if (!['xuat_dinh', 'vo_dau', 'con_gai'].includes(m.vai_tro)) {
+  if (!['xuat_dinh', 'vo_dau', 'con_gai', 'chong_re'].includes(m.vai_tro)) {
     errors.push(`Dòng ${m._line} (${m.id}): vai_tro không hợp lệ "${m.vai_tro}".`);
   }
   if (!['Nam', 'Nu'].includes(m.gioi_tinh)) {
     errors.push(`Dòng ${m._line} (${m.id}): gioi_tinh không hợp lệ "${m.gioi_tinh}".`);
+  }
+  if (m.vai_tro === 'chong_re' && m.gioi_tinh !== 'Nam') {
+    errors.push(`Dòng ${m._line} (${m.id}): chong_re bắt buộc là Nam.`);
   }
   if (m.chua_xac_minh !== '' && m.chua_xac_minh !== '0' && m.chua_xac_minh !== '1') {
     errors.push(`Dòng ${m._line} (${m.id}): chua_xac_minh chỉ nhận "" / "0" / "1", gặp "${m.chua_xac_minh}".`);
@@ -107,6 +115,13 @@ for (const m of members) {
       if (yH && yW && Math.abs(yH - yW) > 35) {
         warnings.push(`Chênh tuổi vợ-chồng > 35: ${h.ho_ten} (${yH}) & ${m.ho_ten} (${yW}).`);
       }
+    }
+  } else if (m.vai_tro === 'chong_re') {
+    const wife = byId.get(m.id_vo);
+    if (!m.id_vo || !wife) errors.push(`Dòng ${m._line} (${m.id}): chong_re thiếu hoặc sai id_vo "${m.id_vo}".`);
+    else {
+      if (wife.vai_tro !== 'con_gai') errors.push(`Dòng ${m._line} (${m.id}): id_vo "${m.id_vo}" không phải con_gai.`);
+      if (Number(wife.doi) !== doi) errors.push(`Dòng ${m._line} (${m.id}): Lệch đời con rể (${doi}) - vợ (${wife.doi}).`);
     }
   } else if (doi > 1) {
     if (!m.id_bo || !byId.has(m.id_bo)) {

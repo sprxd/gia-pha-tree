@@ -145,6 +145,7 @@ function stripToDbMember(m: Member, ctx?: ChangeContext) {
     doi: Number(m.doi) || 1,
     id_bo: m.id_bo ?? '',
     id_chong: m.id_chong ?? '',
+    id_vo: m.id_vo ?? '',
     thu_tu: Number(m.thu_tu) || 1,
     trang_thai: applyGioStatus(m).trang_thai,
     nam_sinh: m.nam_sinh ?? '',
@@ -272,11 +273,12 @@ function normalizeMemberRow(row: any): Member {
     id: String(row.id ?? '').trim(),
     // Hiển thị luôn hoa hoàn toàn, kể cả bản ghi cũ còn chữ thường.
     ho_ten: normalizeHoTen(row.ho_ten),
-    vai_tro: ['xuat_dinh', 'vo_dau', 'con_gai'].includes(row.vai_tro) ? row.vai_tro : 'xuat_dinh',
+    vai_tro: ['xuat_dinh', 'vo_dau', 'con_gai', 'chong_re'].includes(row.vai_tro) ? row.vai_tro : 'xuat_dinh',
     gioi_tinh: row.gioi_tinh === 'Nu' ? 'Nu' : 'Nam',
     doi: Math.max(1, Number(row.doi) || 1),
     id_bo: String(row.id_bo ?? '').trim(),
     id_chong: String(row.id_chong ?? '').trim(),
+    id_vo: String(row.id_vo ?? '').trim(),
     thu_tu: Math.max(1, Number(row.thu_tu) || 1),
     trang_thai:
       row.trang_thai === 'da_mat' || String(row.ngay_gio_am ?? '').trim() ? 'da_mat' : 'con_song',
@@ -1695,7 +1697,6 @@ export function useGenealogyStore() {
       changes: Record<string, FieldDelta>;
     }) => {
       if (!params.by.trim()) throw new Error('Vui lòng nhập Họ tên người gửi.');
-      if (!params.note.trim()) throw new Error('Vui lòng nhập Ghi chú (Note) giải thích lý do cập nhật.');
       if (Object.keys(params.changes).length === 0) {
         throw new Error('Chưa có trường thông tin nào thay đổi so với dữ liệu hiện tại.');
       }
@@ -1811,6 +1812,7 @@ export function useGenealogyStore() {
           doi: 1,
           id_bo: '',
           id_chong: '',
+          id_vo: '',
           thu_tu: 1,
           trang_thai: 'con_song',
           nam_sinh: '',
@@ -2501,27 +2503,42 @@ export function useGenealogyStore() {
     ],
   );
 
-  // Generate clean next ID when adding a new member
+  // Generate a unique next ID, including IDs already reserved by pending requests.
   const generateNextMemberId = useCallback(
     (doi: number, vaiTro: Member['vai_tro'], husbandId?: string) => {
-      const existingIds = new Set(members.map((m) => m.id));
+      // requestsRef is updated immediately when a request is submitted, so a second
+      // child proposed before approval will not receive the first child's ID again.
+      const pendingIds = requestsRef.current
+        .filter((request) => request.status === 'PENDING')
+        .map((request) => request.target_id);
+      const existingIds = new Set([
+        ...members.map((member) => member.id),
+        ...pendingIds,
+      ]);
+
       if (vaiTro === 'vo_dau' && husbandId) {
         let idx = 1;
         while (existingIds.has(`${husbandId}_V${idx}`)) idx++;
         return `${husbandId}_V${idx}`;
       }
+      if (vaiTro === 'chong_re' && husbandId) {
+        let idx = 1;
+        while (existingIds.has(`${husbandId}_R${idx}`)) idx++;
+        return `${husbandId}_R${idx}`;
+      }
+
       let num = 1;
       const prefix = `D${doi}_`;
-      for (const m of members) {
-        if (m.id.startsWith(prefix) && !m.id.includes('_V')) {
-          const parsed = parseInt(m.id.slice(prefix.length), 10);
+      for (const id of existingIds) {
+        if (id.startsWith(prefix) && !id.includes('_V')) {
+          const parsed = parseInt(id.slice(prefix.length), 10);
           if (!Number.isNaN(parsed) && parsed >= num) num = parsed + 1;
         }
       }
       while (existingIds.has(`${prefix}${String(num).padStart(3, '0')}`)) num++;
       return `${prefix}${String(num).padStart(3, '0')}`;
     },
-    [members]
+    [members],
   );
 
   // ===== Bản Nâng cấp: ảnh đại diện / kho ảnh / ký ức & lời kể =====

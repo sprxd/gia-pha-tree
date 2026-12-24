@@ -174,6 +174,12 @@ export function checkDataRules(members, opts = {}) {
           }
         }
       }
+    } else if (m.vai_tro === 'chong_re') {
+      const wife = byId.get(String(m.id_vo ?? '').trim());
+      if (!m.id_vo) push('R2', m, 'Con rể chưa nối id_vo (người vợ là con gái).');
+      else if (!wife) push('R2', m, 'Người vợ được nối qua id_vo không tồn tại.');
+      else if (wife.vai_tro !== 'con_gai') push('R2', m, 'id_vo của con rể phải trỏ đến vai trò con_gai.');
+      else if (num(wife.doi) !== doi) push('R3', m, `Đời con rể (${doi}) lệch đời vợ ${wife.ho_ten} (${num(wife.doi)}).`);
     } else if (doi > 1) {
       if (!m.id_bo) {
         push('R2', m, `Đời ${doi} chưa nối bố/mẹ.`);

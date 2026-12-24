@@ -145,11 +145,13 @@ check('link https giữ', safeMapLink('https://maps.app.goo.gl/abc'), 'https://m
 check('link javascript: bỏ', safeMapLink('javascript:alert(1)'), '');
 check('link http: bỏ', safeMapLink('http://x.y'), '');
 
-// 8. CSV 27 cột và file cũ 23 cột.
-const csv = serializeMembersCsv(r1.added);
-check('CSV mới có 27 cột', csv.replace(/^﻿/, '').split(/\r?\n/)[0].split(',').length, 27);
+// 8. CSV 28 cột (thêm id_vo cho con rể) và file cũ 23 cột.
+const csvInput = r1.added.map((m, i) => i === 0 ? { ...m, id_vo: 'D1_001' } : m);
+const csv = serializeMembersCsv(csvInput);
+check('CSV mới có 28 cột', csv.replace(/^﻿/, '').split(/\r?\n/)[0].split(',').length, 28);
 const back = parseCSVToMembers(csv);
-check('CSV 27 cột đọc lại giữ biệt danh', back.members.find((m) => m.ho_ten === 'MẪU VĂN BÌNH')?.biet_danh, 'Cụ Đồ');
+check('CSV 28 cột đọc lại giữ biệt danh', back.members.find((m) => m.ho_ten === 'MẪU VĂN BÌNH')?.biet_danh, 'Cụ Đồ');
+check('CSV 28 cột đọc lại giữ id_vo', back.members[0]?.id_vo, 'D1_001');
 const old23 = csv.replace(/^﻿/, '').split(/\r?\n/).filter(Boolean).map((l) => l.split(',').slice(0, 23).join(',')).join('\n');
 const backOld = parseCSVToMembers(old23);
 check('CSV cũ 23 cột vẫn đọc được', [backOld.members.length, backOld.members[0]?.biet_danh], [10, '']);

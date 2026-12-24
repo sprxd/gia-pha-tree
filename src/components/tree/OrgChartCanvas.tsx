@@ -1492,10 +1492,11 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                   >
                     {wife.ho_ten}
                   </div>
-                  {/* Tên vợ được ưu tiên hiện đủ: không còn nhãn "Vợ N" (anh dặn
-                      11/12 13:45: bỏ Vợ 1/2/3). Badge giỗ vẫn ở dòng tên khi có
-                      ngày giỗ. Huy hiệu ký hiệu (hoa/M/?) xuống dòng dưới — để
-                      dòng tên vợ có trọn chiều rộng, không bị cắt "...". */}
+                  {wife.vai_tro === 'chong_re' && (
+                    <span className="text-[8px] leading-none px-1 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0">Con rể</span>
+                  )}
+                  {/* Dòng phối ngẫu được ưu tiên hiện đủ: vợ/con dâu giữ cách
+                      hiển thị cũ; con rể có nhãn riêng để phân biệt rõ vai trò. */}
                   {compactWife && (
                     <SymbolBadges
                       symbols={getPersonSymbols(wife, eldestSonIds, directGrandsonIds)}

@@ -335,6 +335,17 @@ export function buildOrgTreeLayout(
       } else if (!onlyDoi || m.doi === onlyDoi) {
         unlinkedMembers.push(m);
       }
+    } else if (m.vai_tro === 'chong_re') {
+      // Con rể là dòng phối ngẫu của con gái, không phải một nhánh huyết thống
+      // độc lập. Đưa vào cùng thẻ gia đình của người vợ qua id_vo.
+      const wife = m.id_vo ? byId.get(m.id_vo) : undefined;
+      if (wife && wife.vai_tro === 'con_gai') {
+        const list = wivesByHusband.get(wife.id) ?? [];
+        list.push(m);
+        wivesByHusband.set(wife.id, list);
+      } else if (!onlyDoi || m.doi === onlyDoi) {
+        unlinkedMembers.push(m);
+      }
     } else {
       primaryCandidates.push(m);
     }
@@ -447,7 +458,7 @@ export function buildOrgTreeLayout(
 
     const visibleChildNodes: InternalTreeNode[] = [];
     if (!onlyDoi && !isCollapsed) {
-      for (const group of groupChildrenForMerge(rawKids, (id) => (childrenByFather.get(id) ?? []).length > 0)) {
+      for (const group of groupChildrenForMerge(rawKids, (id) => (childrenByFather.get(id) ?? []).length > 0 || (wivesByHusband.get(id) ?? []).length > 0)) {
         if (!visited.has(group[0].id)) {
           visibleChildNodes.push(buildSubtree(group[0], depth + 1, group.slice(1)));
         }
@@ -574,7 +585,7 @@ export function buildOrgTreeLayout(
             family.push(activeRoots[i]);
             i++;
           }
-          for (const group of groupChildrenForMerge(family, () => false)) {
+          for (const group of groupChildrenForMerge(family, (id) => (wivesByHusband.get(id) ?? []).length > 0)) {
             trees.push(buildSubtree(group[0], 0, group.slice(1)));
           }
         }
@@ -800,10 +811,14 @@ export function expandAncestorsOf(
   let curr = byId.get(targetId);
   if (!curr) return next;
 
-  // If target is a wife, start from her husband
+  // Nếu mục tiêu là vợ/con dâu hoặc con rể, bắt đầu từ thành viên chính
+  // của thẻ gia đình để mở đúng các đời tổ tiên.
   if (curr.vai_tro === 'vo_dau' && curr.id_chong) {
     const h = byId.get(curr.id_chong);
     if (h) curr = h;
+  } else if (curr.vai_tro === 'chong_re' && curr.id_vo) {
+    const wife = byId.get(curr.id_vo);
+    if (wife) curr = wife;
   }
 
   const visited = new Set<string>();

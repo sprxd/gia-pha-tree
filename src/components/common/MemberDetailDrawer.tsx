@@ -383,8 +383,10 @@ export function MemberDetailDrawer({
               </ul>
             </div>
           )}
-
+         
           <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+            {role === 'admin' && (
+              <>
             <div className="flex flex-wrap items-center gap-2 font-bold text-stone-900">
               Xác nhận cả họ
               <span className={`px-2 py-0.5 rounded-full border text-sm font-bold ${confirmationStatusBadgeClass(member.xac_nhan)}`}>
@@ -416,6 +418,9 @@ export function MemberDetailDrawer({
                 {branchLinkCopied ? 'Đã copy link chi!' : 'Copy link xác nhận chi này'}
               </button>
             </div>
+              </>
+            )}
+           
             {canRemindGio(member) && onToggleGioSelected && (
               <label className="mt-3 flex items-start gap-2 rounded-lg bg-white border border-amber-200 px-3 py-2 cursor-pointer">
                 <input
@@ -471,13 +476,31 @@ export function MemberDetailDrawer({
             <div className="space-y-1.5">
               {member.biet_danh ? <InfoItem label="Biệt danh" value={member.biet_danh} /> : null}
               <InfoItem label="Năm sinh" value={chiNam(member.nam_sinh) || '—'} />
-              <InfoItem label="Năm mất" value={chiNam(member.ngay_mat) || '—'} />
-              <InfoItem
-                label="Ngày giỗ"
-                value={member.ngay_gio_am ? `${member.ngay_gio_am} (Âm lịch)` : '—'}
-              />
+              {member.trang_thai !== 'con_song' && (
+  <>
+    <InfoItem label="Năm mất" value={chiNam(member.ngay_mat) || '—'} />
+    <InfoItem
+      label="Ngày giỗ"
+      value={member.ngay_gio_am ? `${member.ngay_gio_am} (Âm lịch)` : '—'}
+    />
+  </>
+)}
               <InfoItem label="Trạng thái" value={TRANG_THAI_LABELS[member.trang_thai]} />
               <InfoItem label="Vai trò" value={VAI_TRO_LABELS[member.vai_tro]} />
+              {member.vai_tro === 'chong_re' && (
+                <InfoItem
+                  label="Chồng của"
+                  value={allMembers.find((m) => m.id === member.id_vo)?.ho_ten || 'Chưa liên kết'}
+                />
+              )}
+              {member.vai_tro === 'con_gai' && (() => {
+                const husbands = allMembers.filter(
+                  (m) => m.vai_tro === 'chong_re' && m.id_vo === member.id
+                );
+                return husbands.length ? (
+                  <InfoItem label="Chồng" value={husbands.map((h) => h.ho_ten).join(', ')} />
+                ) : null;
+              })()}
               {/* Lệnh 025: SĐT, địa chỉ chỉ hiện với người còn sống. */}
               {showsContactInfo(member) && (
                 <>
@@ -788,24 +811,24 @@ export function MemberDetailDrawer({
           </section>
 
 
-          {fetchMemberChanges && (
-            <MemberHistorySection
-              member={member}
-              role={role}
-              fetchMemberChanges={fetchMemberChanges}
-              onRestoreChange={onRestoreChange}
-            />
-          )}
+          {role === 'admin' && fetchMemberChanges && (
+  <MemberHistorySection
+    member={member}
+    role={role}
+    fetchMemberChanges={fetchMemberChanges}
+    onRestoreChange={onRestoreChange}
+  />
+)}
 
           <p className="flex items-start gap-1.5 text-base text-stone-500 ">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> Mọi thay đổi đều tạo đề xuất
             và cần Admin phê duyệt trước khi áp dụng.
           </p>
         </div>
-        </div>
+        {/* Cụm xác nhận và nút thao tác nằm cuối nội dung, cuộn xuống mới thấy. */}
         <div
-          data-vung="chan"
-          className="shrink-0 border-t border-stone-200 bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] space-y-2 max-h-[45dvh] overflow-y-auto overscroll-contain shadow-[0_-4px_10px_rgba(0,0,0,0.06)]"
+          data-vung="cuoi-noi-dung"
+          className="mt-3 border-t border-stone-200 bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2"
         >
           {onConfirmMember && (
             <div
@@ -917,7 +940,7 @@ export function MemberDetailDrawer({
             >
               <Pencil className="w-3.5 h-3.5" /> Đề xuất sửa
             </button>
-            {member.vai_tro !== 'vo_dau' && (
+            {member.vai_tro !== 'vo_dau' && member.vai_tro !== 'chong_re' && (
               <button
                 type="button"
                 className="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-sm font-bold flex items-center gap-1 cursor-pointer"
@@ -926,13 +949,13 @@ export function MemberDetailDrawer({
                 <UserPlus className="w-3.5 h-3.5" /> Thêm con
               </button>
             )}
-            {member.vai_tro === 'xuat_dinh' && (
+            {(member.vai_tro === 'xuat_dinh' || member.vai_tro === 'con_gai') && (
               <button
                 type="button"
                 className="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-sm font-bold flex items-center gap-1 cursor-pointer"
                 onClick={() => onOpenProposalModal(member, 'add_spouse')}
               >
-                <HeartHandshake className="w-3.5 h-3.5" /> Thêm vợ
+                <HeartHandshake className="w-3.5 h-3.5" /> {member.vai_tro === 'con_gai' ? 'Thêm chồng' : 'Thêm vợ'}
               </button>
             )}
             <button
@@ -963,6 +986,7 @@ export function MemberDetailDrawer({
             )}
           </div>
           )}
+        </div>
         </div>
       </div>
 

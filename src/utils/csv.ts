@@ -121,6 +121,7 @@ export function parseCSVToMembers(content: string): {
       doi: Math.max(1, parseInt(r[colIdx.doi] ?? '1', 10) || 1),
       id_bo: get('id_bo'),
       id_chong: get('id_chong'),
+      id_vo: get('id_vo'),
       thu_tu: Math.max(1, parseInt(get('thu_tu') || '1', 10) || 1),
       trang_thai,
       nam_sinh: get('nam_sinh'),
@@ -268,6 +269,7 @@ export function parseExportFile(content: string): {
       'doi',
       'id_bo',
       'id_chong',
+      'id_vo',
       'thu_tu',
       'trang_thai',
       'nam_sinh',
@@ -309,7 +311,7 @@ export function parseExportFile(content: string): {
   return { members, pending, errors };
 }
 
-/** Serialize members to the 26-column CSV (UTF-8 BOM for Excel). */
+/** Serialize members to the 28-column CSV (UTF-8 BOM for Excel). */
 export function serializeMembersCsv(members: Member[]): string {
   const header = CSV_COLUMNS.join(',');
   const rows = members.map((m) => {
