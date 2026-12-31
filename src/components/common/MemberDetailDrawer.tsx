@@ -471,12 +471,18 @@ export function MemberDetailDrawer({
             <div className="space-y-1.5">
               {member.biet_danh ? <InfoItem label="Biệt danh" value={member.biet_danh} /> : null}
               <InfoItem label="Năm sinh" value={chiNam(member.nam_sinh) || '—'} />
-              <InfoItem label="Năm mất" value={chiNam(member.ngay_mat) || '—'} />
-              <InfoItem
-                label="Ngày giỗ"
-                value={member.ngay_gio_am ? `${member.ngay_gio_am} (Âm lịch)` : '—'}
-              />
-              <InfoItem label="Trạng thái" value={TRANG_THAI_LABELS[member.trang_thai]} />
+
+{member.trang_thai !== 'con_song' && (
+  <>
+    <InfoItem label="Năm mất" value={chiNam(member.ngay_mat) || '—'} />
+    <InfoItem
+      label="Ngày giỗ"
+      value={member.ngay_gio_am ? `${member.ngay_gio_am} (Âm lịch)` : '—'}
+    />
+  </>
+)}
+
+<InfoItem label="Trạng thái" value={TRANG_THAI_LABELS[member.trang_thai]} />
               <InfoItem label="Vai trò" value={vaiTroHienThi(member)} />
               {/* Lệnh 025: SĐT, địa chỉ chỉ hiện với người còn sống. */}
               {showsContactInfo(member) && (
