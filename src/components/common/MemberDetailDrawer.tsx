@@ -801,7 +801,7 @@ export function MemberDetailDrawer({
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> Mọi thay đổi đều tạo đề xuất
             và cần Admin phê duyệt trước khi áp dụng.
           </p>
-        </div>
+        
         </div>
         <div
           data-vung="chan"
@@ -993,6 +993,7 @@ export function MemberDetailDrawer({
         </div>
       )}
     </div>
+      </div>
   );
 }
 
