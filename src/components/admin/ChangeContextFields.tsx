@@ -72,7 +72,7 @@ export const ChangeContextFields: React.FC<Props> = ({
             Người xác nhận / nguồn
           </label>
           <input
-    nguồnnguồn        id={`${uid}-confirmed`}
+            id={`${uid}-confirmed`}
             ref={confirmedByInputRef}
             type="text"
             autoComplete="name"
