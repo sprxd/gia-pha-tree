@@ -1067,15 +1067,21 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                       ) : col === 'trang_thai' ? (
                         <select
                           value={String(draft.trang_thai ?? 'con_song')}
-                          onChange={(e) =>
-                            setDraft((prev) => ({
-                              ...prev,
-                              // Có ngày giỗ thì khóa Đã mất.
-                              trang_thai: String(prev.ngay_gio_am ?? '').trim()
-                                ? 'da_mat'
-                                : e.target.value,
-                            }))
-                          }
+                          onChange={(e) => {
+  const trangThai = e.target.value;
+  setDraft((prev) => ({
+    ...prev,
+    trang_thai: trangThai,
+    ...(trangThai === 'con_song'
+      ? {
+          ngay_mat: '',
+          ngay_gio_am: '',
+          noi_an_tang: '',
+          link_ban_do: '',
+        }
+      : {}),
+  }));
+}}
                           className={`w-full px-3 py-1.5 border rounded-lg bg-white font-semibold ${
                             isChanged ? 'border-amber-500 bg-amber-50/40' : 'border-stone-300'
                           }`}
