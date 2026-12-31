@@ -313,6 +313,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
 
     for (const col of editableFields) {
       // Lệnh 025: ô đã ẩn với người đã mất thì không gửi thay đổi, dữ liệu cũ giữ nguyên.
+      if (DEATH_ONLY_FIELDS.has(col) && !showsDeathInfo(draft)) continue;
       if (isContactField(col) && !showsContactInfo(draft as { trang_thai?: string })) continue;
       const oldVal =
         col === 'ho_ten'
