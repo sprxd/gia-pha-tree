@@ -290,6 +290,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
       changes._action = { old: '', new: 'CREATE_MEMBER' };
       for (const col of CSV_COLUMNS) {
         if (col === 'chua_xac_minh') continue;
+        if (DEATH_ONLY_FIELDS.has(col) && !showsDeathInfo(draft)) continue;
         // Mẹ chỉ đi kèm đề xuất thêm con (sửa hồ sơ vẫn Admin-only như cũ);
         // chọn "Chưa rõ mẹ" thì lưu trống để vào cảnh báo chưa gán mẹ.
         if (col === 'id_me' && mode !== 'add_child') continue;
