@@ -572,12 +572,12 @@ export const AdminDirectEditModal: React.FC<AdminDirectEditModalProps> = ({
               <button
                 type="submit"
                 disabled={
-                  saving || !canSaveWithChangeContext(editorName) || !gateOk || !identityOk || Boolean(namLoi)
+                  saving || !canSaveWithChangeContext(editorName, confirmedBy) || !gateOk || !identityOk || Boolean(namLoi)
                 }
                 title={
-                  canSaveWithChangeContext(editorName)
+                  canSaveWithChangeContext(editorName, confirmedBy)
                     ? undefined
-                    : 'Cần điền "Bạn là ai"  để ghi nhật ký sửa'
+                    : 'Cần điền "Bạn là ai" và "Người xác nhận / nguồn" để ghi nhật ký sửa'
                 }
                 className="px-4 py-2 rounded-xl bg-red-800 hover:bg-red-900 disabled:opacity-40 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
