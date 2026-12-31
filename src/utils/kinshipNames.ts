@@ -38,8 +38,8 @@ export const KINSHIP_NAMES = {
   youngerCousin: 'Em họ',
 
   // Hàng bố mẹ (anh chị em của bố/mẹ, kể cả họ)
-  paternal: { elderMale: 'Bác', elderFemale: 'Cô', youngerMale: 'Chú', youngerFemale: 'Cô' },
-  maternal: { elderMale: 'Bác', elderFemale: 'Già', youngerMale: 'Cậu', youngerFemale: 'Dì' },
+  paternal: { elderMale: 'Bác', elderFemale: 'Bác', youngerMale: 'Chú', youngerFemale: 'Cô' },
+  maternal: { elderMale: 'Bác', elderFemale: 'Bá', youngerMale: 'Cậu', youngerFemale: 'Dì' },
   nephew: 'Cháu',
 
   // Hàng ông bà (anh chị em của ông bà)
