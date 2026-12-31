@@ -1031,6 +1031,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-flow-row-dense gap-3">
                 {editableFields.map((col) => {
                   if (col === 'thong_tin_chong' && draft.vai_tro !== 'con_gai') return null;
+              if (DEATH_ONLY_FIELDS.has(col) && !showsDeathInfo(draft)) return null;
                   // Lệnh 025: người đã mất không nhập SĐT, địa chỉ cư trú.
                   if (isContactField(col) && !showsContactInfo(draft as { trang_thai?: string })) return null;
 
