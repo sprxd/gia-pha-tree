@@ -572,7 +572,7 @@ export const AdminDirectEditModal: React.FC<AdminDirectEditModalProps> = ({
               <button
                 type="submit"
                 disabled={
-                  saving || !canSaveWithChangeContext(editorName, confirmedBy) || !gateOk || !identityOk || Boolean(namLoi)
+                  saving || !canSaveWithChangeContext(editorName) || !gateOk || !identityOk || Boolean(namLoi)
                 }
                 title={
                   canSaveWithChangeContext(editorName)
